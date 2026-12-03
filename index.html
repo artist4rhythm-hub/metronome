@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- v1.8.2 (2026-12-03): 관제탑 접속 통계를 ☰ 화면 설정 서랍 맨 아래 «관리자» 칸으로 옮김(관제탑 주인에게만), 떠 있는 단추 숨김(data-menu) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -12,6 +13,12 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<style id="hc-menu-css">/* 관제탑 접속 통계 자리 (2026-12-03): 관제탑 주인에게만 보임 · 인쇄 때 숨김 · 글자 줄바꿈 안 함 */
+html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!important}
+[data-hc-menu]{white-space:nowrap}
+@media print{[data-hc-menu],.hc-only{display:none!important}}
+.hc-mbtn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;margin-bottom:8px}
+</style>
 </head>
 <body>
 <!--APP-START-->
@@ -578,7 +585,8 @@
   <label class="range" for="offset"><span><output id="offsetVal" for="offset">0ms</output></span><input type="range" id="offset" min="-100" max="300" step="10"></label>
   <p class="hint">블루투스 이어폰은 소리가 늦게 나옵니다. 깜빡임이 소리보다 빠르면 오른쪽으로 옮기세요.</p>
 
-  <p class="about-line">리듬 하우스 메트로놈 <span id="appVer">1.8.1</span> · <a href="privacy.html">개인정보처리방침</a></p>
+  <div class="hc-only"><h3>관리자</h3><button type="button" class="hc-mbtn" data-hc-menu>접속 통계 (관제탑)</button></div>
+  <p class="about-line">리듬 하우스 메트로놈 <span id="appVer">1.8.2</span> · <a href="privacy.html">개인정보처리방침</a></p>
 </section>
 
 <!-- v1.7.0: 업데이트 소식 · 내역 -->
@@ -636,6 +644,6 @@
     });
   }
 </script>
-<script src="https://artist4rhythm-hub.github.io/hyunwoo-control/connect.js" data-app="metronome" defer></script>
+<script src="https://artist4rhythm-hub.github.io/hyunwoo-control/connect.js" data-app="metronome" data-menu defer></script>
 </body>
 </html>
