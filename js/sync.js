@@ -419,7 +419,7 @@
         const prev = self.meta;
         self.meta = m;
         if (!self.role) return;
-        if (!m) { self.emit('closed', '리더가 합주를 끝냈어요'); self.leave(true); return; }
+        if (!m) { self.emit('closed', RHT('리더가 합주를 끝냈어요')); self.leave(true); return; }
         if (m.leader === self.bus.uid && self.role !== 'leader') self._becomeLeader();
         else if (m.leader !== self.bus.uid && self.role === 'leader') { self.role = 'member'; self.emit('role', 'member'); self._startPinging(); }
         if (!m.leaderOnline && self.role === 'member') self._maybeClaim();

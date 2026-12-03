@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy Policy · Rhythm House Metronome</title>
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #F6F7F4; --surface: #FFFFFF; --ink: #14231B; --quiet: #556058; --line: #DDE3DE; --brand: #123B2A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #101418; --surface: #171D21; --ink: #E8EEEA; --quiet: #A3AEA8; --line: #2A3238; --brand: #7FC8A0; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+    font-size: 15px; line-height: 1.7;
+    padding: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(32px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  main { max-width: 720px; margin: 0 auto; }
+  .back { display: inline-block; margin-bottom: 12px; color: var(--brand); text-decoration: none; font-weight: 600; }
+  h1 { font-size: 22px; margin: 4px 0 4px; }
+  .date { color: var(--quiet); margin: 0 0 20px; font-size: 13px; }
+  h2 { font-size: 16px; margin: 26px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  p, li { margin: 6px 0; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--surface); width: 30%; font-weight: 600; }
+  .quiet { color: var(--quiet); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./?lang=en">← Back to the metronome</a>
+  <h1>Privacy Policy</h1>
+  <p class="date">Rhythm House Metronome · Effective 4 December 2026 · <a href="privacy.html">한국어</a></p>
+
+  <div class="box">
+    <strong>At a glance</strong>
+    <ul>
+      <li>There is no sign-up. We don't ask for your name, phone number or email.</li>
+      <li>Your practice log and settings are stored <strong>only on your device</strong>.</li>
+      <li>Microphone audio is analysed on the device only. It is <strong>never recorded, stored or sent</strong>.</li>
+      <li>Only when you use band sync, the minimum information needed to line up the beat passes briefly through a server.</li>
+      <li>To see that the app is working well, we collect <strong>usage statistics</strong> that can't identify you (device type, screen size, language and so on).</li>
+      <li>There are no ads and no trackers that follow you across other apps or sites.</li>
+    </ul>
+  </div>
+
+  <h2>1. What we process and why</h2>
+  <table>
+    <tr><th>Stored on your device only</th><td>Settings such as tempo, meter, sound and theme, your song maps, and your practice-time log. None of this is sent to a server, and it is removed when you delete the app.</td></tr>
+    <tr><th>Microphone<br><span class="quiet">(only when Timing Coach is on)</span></th><td>Analysed in real time on the device to tell you whether you play ahead of or behind the beat. Audio is not recorded, stored or sent anywhere. You can turn off microphone access in your device settings at any time.</td></tr>
+    <tr><th>Band sync<br><span class="quiet">(only when you open or join a room)</span></th><td>
+      <ul>
+        <li>A randomly generated anonymous identifier (not linked to your real identity)</li>
+        <li>The display name you type (optional, up to 20 characters)</li>
+        <li>Room number, time of joining, and session settings such as tempo and meter</li>
+        <li>Clock-offset and response-time measurements used to line up the beat</li>
+      </ul>
+      Purpose: only to make several devices click at the same instant.
+    </td></tr>
+    <tr><th>Rooms on the same Wi-Fi<br><span class="quiet">(only when the band sync screen is open)</span></th><td>
+      To list rooms opened in the same place, the app looks up the device's public internet address (IP).
+      The address is not stored. It is turned into a one-way value (hash), and under that value we keep only <strong>the open room's number and the leader's display name</strong>.
+      This is removed as soon as the leader closes the room or disconnects.
+    </td></tr>
+    <tr><th>Camera<br><span class="quiet">(only when you tap Scan QR)</span></th><td>Used only to read the QR code on the leader's screen. No photos or video are stored or sent.</td></tr>
+    <tr><th>Usage statistics<br><span class="quiet">(when you open the app)</span></th><td>
+      <ul>
+        <li>Device type (phone, tablet, PC), screen size, browser and operating-system information, language, time zone</li>
+        <li>Where you came from (only the name of the referring site), whether the app is installed to the home screen, whether this is a first or return visit</li>
+        <li>Date and time of opening, time spent (up to 30 minutes), and the address of the screen opened</li>
+        <li>The error message, if the app runs into an error</li>
+      </ul>
+      Purpose: only to know how many people use the app on which devices, and to find and fix errors. We do not store your name, contact details, IP address or device identifiers, and this information cannot be used to identify you. What you do in the app, such as your tempo or practice log, is not sent.
+    </td></tr>
+  </table>
+
+  <h2>2. Retention and deletion</h2>
+  <ul>
+    <li>Participant information (display name, measurements) is <strong>deleted immediately</strong> when you leave a room or disconnect.</li>
+    <li>When the leader closes a room, the whole room is deleted.</li>
+    <li>Usage statistics are deleted <strong>within one year</strong> of collection.</li>
+    <li>If a connection drops suddenly, a leftover room may keep an anonymous identifier and tempo settings. The operator deletes these regularly (at least once a month).</li>
+  </ul>
+
+  <h2>3. Processors and international transfer</h2>
+  <p>We use the services below for real-time band sync and for keeping usage statistics.</p>
+  <table>
+    <tr><th>Recipient</th><td>Google LLC (Firebase Anonymous Authentication · Realtime Database)</td></tr>
+    <tr><th>Country</th><td>Singapore (database server location); authentication uses Google's servers worldwide</td></tr>
+    <tr><th>Items</th><td>The "Band sync" items in the table in section 1</td></tr>
+    <tr><th>When and how</th><td>When you open or join a room, over an encrypted connection (HTTPS)</td></tr>
+    <tr><th>Retention</th><td>As described in section 2</td></tr>
+  </table>
+  <p>When looking up the public internet address for rooms on the same Wi-Fi, the app contacts ipify (api.ipify.org, United States) or icanhazip (icanhazip.com). Only the information needed to make an internet connection (the IP address) is passed on.</p>
+  <p>If you don't use band sync, none of this transfer happens. You can refuse it by not using band sync, and every other feature of the metronome still works.</p>
+  <p>Usage statistics are kept on Google LLC's Firebase (Firestore), on servers located in the Republic of Korea (Seoul).</p>
+
+  <h2>4. Sharing, ads and tracking</h2>
+  <p>We do not sell or share your information. There are no ads, no advertising identifiers and no cross-device tracking. Usage statistics are collected only with a tool the operator built; no outside analytics service (such as Google Analytics) is used.</p>
+
+  <h2>5. Children</h2>
+  <p>There is no sign-up, so we don't ask your age. We recommend using a nickname rather than a real name as the band sync display name.</p>
+
+  <h2>6. Your rights</h2>
+  <ul>
+    <li>Information on your device: deleting the app, or clearing the site's data in your browser, removes all of it.</li>
+    <li>Band sync information: deleted as soon as you leave the room. For any other request to access, correct, delete or stop processing, contact us below and we will act without delay.</li>
+  </ul>
+
+  <h2>7. Privacy officer and contact</h2>
+  <table>
+    <tr><th>Operator</th><td>Rhythm House</td></tr>
+    <tr><th>Privacy officer</th><td id="ownerName">[책임자 이름]</td></tr>
+    <tr><th>Contact</th><td id="ownerMail">[문의 이메일]</td></tr>
+  </table>
+
+  <h2>8. Changes to this policy</h2>
+  <p>If this policy changes, we will let you know on this page and in the app's update notes.</p>
+</main>
+</body>
+</html>

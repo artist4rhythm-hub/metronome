@@ -1,11 +1,14 @@
 /* 리듬 하우스 메트로놈 — 오프라인 저장
    새 버전을 올릴 때마다 아래 CACHE 이름의 숫자를 바꿔 주세요. */
-const CACHE = 'rhm-v1-8-2'; // 1.8.2 관제탑 통계 자리
+const CACHE = 'rhm-v1-9-0'; // 1.9.0 영어 화면 · 무음 마디 · 글꼴 내장
 const FILES = [
   './',
   './index.html',
   './css/style.css',
+  './css/fonts.css',
   './js/legacy.js',
+  './js/i18n-en.js',
+  './js/i18n.js',
   './js/sounds.js',
   './js/engine.js',
   './js/notation.js',
@@ -17,6 +20,7 @@ const FILES = [
   './js/vendor/qrcode.js',
   './js/vendor/jsQR.js',
   './privacy.html',
+  './privacy-en.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png'

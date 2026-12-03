@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v1.8.2 (2026-12-03): 관제탑 접속 통계를 ☰ 화면 설정 서랍 맨 아래 «관리자» 칸으로 옮김(관제탑 주인에게만), 떠 있는 단추 숨김(data-menu) -->
+<!-- v1.9.0 (2026-12-04): 영어 화면 · 무음 마디 연습 · 설정 링크 · 글꼴 내장 / v1.8.2 (2026-12-03): 관제탑 접속 통계를 ☰ 화면 설정 서랍 맨 아래 «관리자» 칸으로 옮김(관제탑 주인에게만), 떠 있는 단추 숨김(data-menu) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <style id="hc-menu-css">/* 관제탑 접속 통계 자리 (2026-12-03): 관제탑 주인에게만 보임 · 인쇄 때 숨김 · 글자 줄바꿈 안 함 */
 html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!important}
@@ -476,6 +476,29 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
     <button type="button" data-timer="60">60분</button>
   </div>
   <p class="hint">시간이 다 되면 그 마디를 끝까지 치고 멈춰요. 템포는 언제나 마디 첫 박에서만 바뀌어서, 마디 중간에 박이 흔들리지 않아요.</p>
+
+  <!-- v1.9.0: 무음 마디 연습 -->
+  <h3>무음 마디 연습</h3>
+  <label class="switch line big" for="gapOn"><input type="checkbox" id="gapOn" role="switch"><span>무음 마디 <b class="sw-state" id="gapOnState">꺼짐</b> <small>몇 마디는 클릭이 나고, 몇 마디는 조용해져요. 조용한 동안 속으로 박을 지키는 연습이에요</small></span></label>
+  <div class="pr-cards two" id="gapCards">
+    <div class="pr-card">
+      <span class="pr-label">소리 나는 마디</span>
+      <div class="stepper">
+        <button type="button" id="gapPlayMinus" aria-label="소리 나는 마디 줄이기">−</button>
+        <span id="gapPlay">4</span>
+        <button type="button" id="gapPlayPlus" aria-label="소리 나는 마디 늘리기">+</button>
+      </div>
+    </div>
+    <div class="pr-card">
+      <span class="pr-label">조용한 마디</span>
+      <div class="stepper">
+        <button type="button" id="gapMuteMinus" aria-label="조용한 마디 줄이기">−</button>
+        <span id="gapMute">4</span>
+        <button type="button" id="gapMutePlus" aria-label="조용한 마디 늘리기">+</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint">조용한 마디에도 화면의 박은 계속 움직여요. 눈을 감고 치다가 클릭이 돌아올 때 맞는지 확인해 보세요. 곡 지도와 합주에서는 쉬어요.</p>
 </section>
 
 <!-- 소리 · 진동 · 화면 -->
@@ -553,7 +576,7 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
 
   <button type="button" class="about-card" id="aboutCard">
     <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2 L3.5 18 H16.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M10 13 L14 5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"></path></svg></span>
-    <span class="ac-text"><span class="ac-name">리듬 하우스 메트로놈</span><span class="ac-ver">버전 <b id="aboutVer">1.8.1</b></span><span class="ac-upd" id="aboutUpd" hidden></span></span>
+    <span class="ac-text"><span class="ac-name">리듬 하우스 메트로놈</span><span class="ac-ver">버전 <b id="aboutVer">1.9.0</b></span><span class="ac-upd" id="aboutUpd" hidden></span></span>
     <span class="ac-link">업데이트 내역 ›</span>
   </button>
 
@@ -581,12 +604,24 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
   <label class="switch line" for="vibrate"><input type="checkbox" id="vibrate"><span>진동 <small id="vibrateNote">첫 박은 강하게</small></span></label>
   <label class="switch line" for="wake"><input type="checkbox" id="wake"><span>재생 중 화면 켜 두기</span></label>
 
+  <!-- v1.9.0: 언어 선택 · 설정 링크 -->
+  <h3>언어 · Language</h3>
+  <div class="seg wide" role="group" aria-label="언어 · Language" id="langSeg">
+    <button type="button" data-lang="auto" aria-pressed="true">기기 따라</button>
+    <button type="button" data-lang="ko" aria-pressed="false" data-noi18n>한국어</button>
+    <button type="button" data-lang="en" aria-pressed="false" data-noi18n>English</button>
+  </div>
+
+  <h3>지금 설정 나누기</h3>
+  <button type="button" class="link-row" id="copyPreset">빠르기 · 박자 · 분할을 링크로 복사</button>
+  <p class="hint">받은 사람이 링크를 누르면 같은 설정으로 메트로놈이 열려요. 숙제나 교재에 넣기 좋아요.</p>
+
   <h3>화면 지연 보정</h3>
   <label class="range" for="offset"><span><output id="offsetVal" for="offset">0ms</output></span><input type="range" id="offset" min="-100" max="300" step="10"></label>
   <p class="hint">블루투스 이어폰은 소리가 늦게 나옵니다. 깜빡임이 소리보다 빠르면 오른쪽으로 옮기세요.</p>
 
   <div class="hc-only"><h3>관리자</h3><button type="button" class="hc-mbtn" data-hc-menu>접속 통계 (관제탑)</button></div>
-  <p class="about-line">리듬 하우스 메트로놈 <span id="appVer">1.8.2</span> · <a href="privacy.html">개인정보처리방침</a></p>
+  <p class="about-line">리듬 하우스 메트로놈 <span id="appVer">1.9.0</span> · <a href="privacy.html">개인정보처리방침</a></p>
 </section>
 
 <!-- v1.7.0: 업데이트 소식 · 내역 -->
@@ -610,6 +645,8 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!--APP-END-->
 <script src="js/legacy.js"></script>
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/sounds.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/notation.js"></script>

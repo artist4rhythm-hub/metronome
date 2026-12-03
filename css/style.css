@@ -1339,3 +1339,25 @@ body.band-member .dial, body.band-member .adjust, body.band-member #chipMeter, b
 :root[data-mode="dark"] .band-old-warn, :root[data-mode="dark"] .m-tag.old { background: #4A1F1C; color: #FFB4AB; border-color: #8C1D18; }
 .ac-upd { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: #B3261E; }
 .ac-upd[hidden] { display: none; }
+
+/* ===== v1.9.0 ===== */
+/* 무음 마디 연습: 조용한 마디에서는 박 그림을 흐리게 */
+body.gap-muted .beats, body.gap-muted .pend, body.gap-muted .sring, body.gap-muted .viz { opacity: 0.38; transition: opacity 0.15s; }
+@media (prefers-reduced-motion: reduce) { body.gap-muted .beats, body.gap-muted .pend, body.gap-muted .sring, body.gap-muted .viz { transition: none; } }
+.pr-cards.two { grid-template-columns: 1fr; }
+/* 설정 링크 복사 줄 */
+.link-row {
+  display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0 14px; margin-top: 8px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink);
+  font: inherit; font-weight: 700; text-align: left; cursor: pointer;
+}
+.link-row:active { background: var(--chip); }
+/* «기본 · 심플» 스위치: 보이는 크기는 그대로, 손가락이 닿는 영역만 44px 넘게 */
+.mode-seg button { position: relative; }
+.mode-seg button::after { content: ''; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
+/* 영어 화면: 긴 낱말이 버튼 밖으로 나가지 않게 */
+html[lang="en"] .seg.wide button { padding: 0 6px; font-size: 14px; line-height: 1.15; }
+html[lang="en"] .tabbar button, html[lang="en"] .tab { letter-spacing: 0; }
+@media (max-width: 360px) {
+  html[lang="en"] .mode-seg button, html[lang="en"] .fit-tight .mode-seg button { padding: 0 7px; font-size: 12.5px; }
+}

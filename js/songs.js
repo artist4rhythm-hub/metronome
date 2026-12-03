@@ -8,8 +8,9 @@
   const $ = function (id) { return document.getElementById(id); };
   const KEY = 'rhm.songs.v1';
 
-  const NAMES = ['인트로', '벌스', '프리코러스', '코러스', '브리지', '간주', '엔딩'];
-  const COLOR = { '인트로': 'c1', '벌스': 'c2', '프리코러스': 'c3', '코러스': 'c4', '브리지': 'c5', '간주': 'c6', '엔딩': 'c7', '아웃트로': 'c7' };
+  const NAMES = [RHT('인트로'), RHT('벌스'), RHT('프리코러스'), RHT('코러스'), RHT('브리지'), RHT('간주'), RHT('엔딩')];
+  const COLOR = { '인트로': 'c1', '벌스': 'c2', '프리코러스': 'c3', '코러스': 'c4', '브리지': 'c5', '간주': 'c6', '엔딩': 'c7', '아웃트로': 'c7',
+    Intro: 'c1', Verse: 'c2', 'Pre-chorus': 'c3', Chorus: 'c4', Bridge: 'c5', Interlude: 'c6', Ending: 'c7', Outro: 'c7' }; // v1.9.0 영어 이름도 같은 색
 
   let songs = load();
   let currentId = null;
@@ -21,13 +22,13 @@
 
   function sampleSong() {
     return {
-      id: uid(), name: '예시 곡 · 연습용', countIn: 1, sample: true, updated: Date.now(),
+      id: uid(), name: RHT('예시 곡 · 연습용'), countIn: 1, sample: true, updated: Date.now(),
       sections: [
-        { id: uid(), name: '인트로', bars: 4, beats: 4, unit: 4, bpm: 92, repeat: 1, bpmTo: null },
-        { id: uid(), name: '벌스', bars: 8, beats: 4, unit: 4, bpm: 92, repeat: 1, bpmTo: null },
-        { id: uid(), name: '코러스', bars: 8, beats: 4, unit: 4, bpm: 92, repeat: 2, bpmTo: null },
-        { id: uid(), name: '브리지', bars: 4, beats: 6, unit: 8, bpm: 132, repeat: 1, bpmTo: null },
-        { id: uid(), name: '엔딩', bars: 4, beats: 4, unit: 4, bpm: 92, repeat: 1, bpmTo: 72 }
+        { id: uid(), name: RHT('인트로'), bars: 4, beats: 4, unit: 4, bpm: 92, repeat: 1, bpmTo: null },
+        { id: uid(), name: RHT('벌스'), bars: 8, beats: 4, unit: 4, bpm: 92, repeat: 1, bpmTo: null },
+        { id: uid(), name: RHT('코러스'), bars: 8, beats: 4, unit: 4, bpm: 92, repeat: 2, bpmTo: null },
+        { id: uid(), name: RHT('브리지'), bars: 4, beats: 6, unit: 8, bpm: 132, repeat: 1, bpmTo: null },
+        { id: uid(), name: RHT('엔딩'), bars: 4, beats: 4, unit: 4, bpm: 92, repeat: 1, bpmTo: 72 }
       ]
     };
   }
@@ -89,14 +90,14 @@
     let sec = 0;
     bars.forEach(function (b) { sec += b.beats * 60 / ((b.bpm0 + b.bpm1) / 2); });
     const m = Math.floor(sec / 60), s = Math.round(sec % 60);
-    return { bars: bars.length, time: (m ? m + '분 ' : '') + s + '초' };
+    return { bars: bars.length, time: (m ? m + RHT('분 ') : '') + s + RHT('초') };
   }
 
   function secInfo(s) {
-    let t = s.bars + '마디';
+    let t = s.bars + RHT('마디');
     if (s.repeat > 1) t += ' × ' + s.repeat;
     t += ' · ' + s.beats + '/' + s.unit + ' · ' + noteOf(s.unit) + '=' + s.bpm;
-    if (s.bpmTo && s.bpmTo !== s.bpm) t += (s.bpmTo > s.bpm ? ' → 점점 빠르게 ' : ' → 점점 느리게 ') + s.bpmTo;
+    if (s.bpmTo && s.bpmTo !== s.bpm) t += (s.bpmTo > s.bpm ? RHT(' → 점점 빠르게 ') : RHT(' → 점점 느리게 ')) + s.bpmTo;
     return t;
   }
 
@@ -114,7 +115,7 @@
     if (!songs.length) {
       const li = document.createElement('li');
       li.className = 'empty';
-      li.textContent = '아직 곡이 없어요. "+ 새 곡"으로 첫 곡을 만들어 보세요.';
+      li.textContent = RHT('아직 곡이 없어요. "+ 새 곡"으로 첫 곡을 만들어 보세요.');
       ul.appendChild(li);
       return;
     }
@@ -135,10 +136,10 @@
       });
       const name = document.createElement('span');
       name.className = 'song-card-name';
-      name.textContent = song.name || '이름 없는 곡';
+      name.textContent = song.name || RHT('이름 없는 곡');
       const meta = document.createElement('span');
       meta.className = 'song-card-meta';
-      meta.textContent = song.sections.length + '구간 · ' + sm.bars + '마디 · 약 ' + sm.time;
+      meta.textContent = song.sections.length + RHT('구간 · ') + sm.bars + RHT('마디 · 약 ') + sm.time;
       b.appendChild(name);
       b.appendChild(meta);
       b.appendChild(strip);
@@ -150,8 +151,8 @@
 
   $('newSong').addEventListener('click', function () {
     const song = {
-      id: uid(), name: '새 곡', countIn: 1, updated: Date.now(),
-      sections: [{ id: uid(), name: '인트로', bars: 4, beats: 4, unit: 4, bpm: 96, repeat: 1, bpmTo: null }]
+      id: uid(), name: RHT('새 곡'), countIn: 1, updated: Date.now(),
+      sections: [{ id: uid(), name: RHT('인트로'), bars: 4, beats: 4, unit: 4, bpm: 96, repeat: 1, bpmTo: null }]
     };
     songs.push(song);
     save();
@@ -175,7 +176,7 @@
     if (!song) return;
     $('songName').value = song.name;
     const sm = summary(song);
-    $('songMeta').textContent = '총 ' + sm.bars + '마디 · 약 ' + sm.time + (song.sample ? ' · 예시로 넣어 둔 곡이에요' : '');
+    $('songMeta').textContent = RHT('총 ') + sm.bars + RHT('마디 · 약 ') + sm.time + (song.sample ? RHT(' · 예시로 넣어 둔 곡이에요') : '');
     $('confirmDelete').hidden = !pendingDelete;
     document.querySelectorAll('[data-countin]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(Number(b.dataset.countin) === song.countIn));
@@ -200,7 +201,7 @@
         '<span class="sec-main"><span class="sec-name"></span><span class="sec-info"></span></span>' +
         '<span class="sec-chev" aria-hidden="true">' +
         '<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 7 L9 12 L14 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>';
-      head.querySelector('.sec-name').textContent = s.name || '구간';
+      head.querySelector('.sec-name').textContent = s.name || RHT('구간');
       head.querySelector('.sec-info').textContent = secInfo(s);
       head.addEventListener('click', function () {
         openSec = openSec === s.id ? null : s.id;
@@ -227,11 +228,11 @@
     st.setAttribute('role', 'group');
     st.setAttribute('aria-labelledby', lab.id);
     const minus = document.createElement('button');
-    minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', label + ' 줄이기');
+    minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', label + RHT(' 줄이기'));
     const val = document.createElement('span');
     val.textContent = value;
     const plus = document.createElement('button');
-    plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', label + ' 늘리기');
+    plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', label + RHT(' 늘리기'));
     minus.disabled = value <= min;
     plus.disabled = value >= max;
     minus.addEventListener('click', function () { onChange(Math.max(min, value - 1)); });
@@ -253,10 +254,10 @@
     const nl = document.createElement('label');
     nl.className = 'field-label';
     nl.setAttribute('for', base + '-name');
-    nl.textContent = '구간 이름';
+    nl.textContent = RHT('구간 이름');
     const ni = document.createElement('input');
     ni.type = 'text'; ni.id = base + '-name'; ni.maxLength = 20; ni.value = s.name; ni.autocomplete = 'off';
-    ni.addEventListener('change', function () { s.name = ni.value.trim() || '구간'; refresh(); });
+    ni.addEventListener('change', function () { s.name = ni.value.trim() || RHT('구간'); refresh(); });
     const chips = document.createElement('div');
     chips.className = 'name-chips';
     NAMES.forEach(function (n) {
@@ -273,8 +274,8 @@
 
     const grid = document.createElement('div');
     grid.className = 'field-grid';
-    grid.appendChild(stepper('마디 수', s.bars, 1, 64, function (v) { s.bars = v; refresh(); }, base + '-bars'));
-    grid.appendChild(stepper('반복', s.repeat, 1, 8, function (v) { s.repeat = v; refresh(); }, base + '-rep'));
+    grid.appendChild(stepper(RHT('마디 수'), s.bars, 1, 64, function (v) { s.bars = v; refresh(); }, base + '-bars'));
+    grid.appendChild(stepper(RHT('반복'), s.repeat, 1, 8, function (v) { s.repeat = v; refresh(); }, base + '-rep'));
 
     // 박자
     const mw = document.createElement('div');
@@ -282,7 +283,7 @@
     const ml = document.createElement('label');
     ml.className = 'field-label';
     ml.setAttribute('for', base + '-meter');
-    ml.textContent = '박자';
+    ml.textContent = RHT('박자');
     const ms = document.createElement('select');
     ms.id = base + '-meter';
     const meters = RH.METERS.map(function (m) { return m[0] + '/' + m[1]; });
@@ -308,7 +309,7 @@
     const bl = document.createElement('label');
     bl.className = 'field-label';
     bl.setAttribute('for', base + '-bpm');
-    bl.textContent = '빠르기 ' + noteOf(s.unit);
+    bl.textContent = RHT('빠르기 ') + noteOf(s.unit);
     const bi = document.createElement('input');
     bi.type = 'number'; bi.id = base + '-bpm'; bi.min = '20'; bi.max = '400'; bi.inputMode = 'numeric'; bi.value = s.bpm;
     bi.addEventListener('change', function () {
@@ -330,7 +331,7 @@
     const rc = document.createElement('input');
     rc.type = 'checkbox'; rc.id = base + '-ramp'; rc.checked = !!s.bpmTo;
     const rt = document.createElement('span');
-    rt.textContent = '점점 빠르게 · 느리게';
+    rt.textContent = RHT('점점 빠르게 · 느리게');
     rl.appendChild(rc); rl.appendChild(rt);
     rc.addEventListener('change', function () {
       s.bpmTo = rc.checked ? Math.max(20, s.bpm - 20) : null;
@@ -341,7 +342,7 @@
       const tl = document.createElement('label');
       tl.className = 'ramp-to';
       tl.setAttribute('for', base + '-to');
-      tl.textContent = '끝 빠르기';
+      tl.textContent = RHT('끝 빠르기');
       const ti = document.createElement('input');
       ti.type = 'number'; ti.id = base + '-to'; ti.min = '20'; ti.max = '400'; ti.inputMode = 'numeric'; ti.value = s.bpmTo;
       ti.addEventListener('change', function () { s.bpmTo = RH.clampBpm(ti.value); refresh(); });
@@ -362,16 +363,16 @@
       b.addEventListener('click', fn);
       acts.appendChild(b);
     };
-    act('위로', function () { move(song, i, -1); }, i === 0);
-    act('아래로', function () { move(song, i, 1); }, i === song.sections.length - 1);
-    act('복제', function () {
+    act(RHT('위로'), function () { move(song, i, -1); }, i === 0);
+    act(RHT('아래로'), function () { move(song, i, 1); }, i === song.sections.length - 1);
+    act(RHT('복제'), function () {
       const copy = Object.assign({}, s, { id: uid() });
       song.sections.splice(i + 1, 0, copy);
       openSec = copy.id;
       refresh();
     });
-    act('삭제', function () {
-      if (song.sections.length === 1) { RH.toast('구간이 하나는 있어야 해요'); return; }
+    act(RHT('삭제'), function () {
+      if (song.sections.length === 1) { RH.toast(RHT('구간이 하나는 있어야 해요')); return; }
       song.sections.splice(i, 1);
       openSec = null;
       refresh();
@@ -397,7 +398,7 @@
     if (!song) return;
     const last = song.sections[song.sections.length - 1];
     const used = song.sections.map(function (s) { return s.name; });
-    const nextName = NAMES.find(function (n) { return used.indexOf(n) < 0; }) || '구간';
+    const nextName = NAMES.find(function (n) { return used.indexOf(n) < 0; }) || RHT('구간');
     const s = {
       id: uid(), name: nextName, bars: last ? last.bars : 8,
       beats: last ? last.beats : 4, unit: last ? last.unit : 4,
@@ -414,7 +415,7 @@
   $('songName').addEventListener('change', function () {
     const song = current();
     if (!song) return;
-    song.name = $('songName').value.trim() || '이름 없는 곡';
+    song.name = $('songName').value.trim() || RHT('이름 없는 곡');
     touch(song);
     renderEditor();
   });
@@ -445,7 +446,7 @@
     stopIfSong();
     songs = songs.filter(function (s) { return s.id !== currentId; });
     save();
-    RH.toast('곡을 지웠어요');
+    RH.toast(RHT('곡을 지웠어요'));
     openSongs();
   });
 
@@ -460,7 +461,7 @@
     if (RH.engine.playing && RH.engine.program) { RH.stopAll(); return; }
     playingBars = buildBars(song);
     const ok = await RH.playProgram(playingBars, function () {
-      RH.toast('곡이 끝났어요');
+      RH.toast(RHT('곡이 끝났어요'));
     });
     if (ok) showNow(null);
   }
@@ -471,8 +472,8 @@
     const panel = $('nowPanel');
     panel.hidden = false;
     if (!ev || !playingBars || !song) {
-      $('nowLabel').textContent = '준비';
-      $('nowName').textContent = song && song.countIn ? '카운트인' : (song ? song.sections[0].name : '');
+      $('nowLabel').textContent = RHT('준비');
+      $('nowName').textContent = song && song.countIn ? RHT('카운트인') : (song ? song.sections[0].name : '');
       $('nowBar').textContent = '';
       $('nowNext').textContent = '';
       $('nowBpm').textContent = '';
@@ -482,15 +483,15 @@
     const bar = playingBars[ev.barIndex];
     if (!bar) return;
     if (bar.countIn) {
-      $('nowLabel').textContent = '카운트인';
+      $('nowLabel').textContent = RHT('카운트인');
       $('nowName').textContent = String(ev.pulse + 1);
-      $('nowBar').textContent = bar.barNo + ' / ' + bar.barTotal + '마디 · 다음은 ' + song.sections[0].name;
+      $('nowBar').textContent = bar.barNo + ' / ' + bar.barTotal + RHT('마디 · 다음은 ') + song.sections[0].name;
       $('nowNext').textContent = '';
     } else {
       const s = song.sections[bar.sec];
-      $('nowLabel').textContent = '지금';
+      $('nowLabel').textContent = RHT('지금');
       $('nowName').textContent = s ? s.name : '';
-      $('nowBar').textContent = '마디 ' + bar.barNo + ' / ' + bar.barTotal + (bar.reps > 1 ? ' · 반복 ' + bar.rep + ' / ' + bar.reps : '');
+      $('nowBar').textContent = RHT('마디 ') + bar.barNo + ' / ' + bar.barTotal + (bar.reps > 1 ? RHT(' · 반복 ') + bar.rep + ' / ' + bar.reps : '');
       // 다음 구간 미리 알림 (남은 마디 수)
       let left = 0, nextIdx = -1;
       for (let k = ev.barIndex + 1; k < playingBars.length; k++) {
@@ -499,10 +500,10 @@
       }
       if (nextIdx >= 0) {
         const n = song.sections[nextIdx];
-        $('nowNext').textContent = '다음 · ' + n.name + (left <= 1 ? ' (다음 마디)' : ' (' + left + '마디 뒤)');
+        $('nowNext').textContent = RHT('다음 · ') + n.name + (left <= 1 ? RHT(' (다음 마디)') : ' (' + left + RHT('마디 뒤)'));
         $('nowNext').classList.toggle('soon', left <= 1);
       } else {
-        $('nowNext').textContent = '마지막 구간';
+        $('nowNext').textContent = RHT('마지막 구간');
         $('nowNext').classList.remove('soon');
       }
       // 편집 목록에서 지금 구간 표시
@@ -526,7 +527,7 @@
     const btn = $('playSong');
     const on = playing && isProgram;
     btn.classList.toggle('playing', on);
-    btn.setAttribute('aria-label', on ? '곡 멈춤' : '곡 재생');
+    btn.setAttribute('aria-label', on ? RHT('곡 멈춤') : RHT('곡 재생'));
     if (!on) {
       $('nowPanel').hidden = true;
       Array.prototype.forEach.call($('sectionList').children, function (li) { li.classList.remove('playing'); });

@@ -140,7 +140,7 @@
     const grouping = opts.grouping;
     const W = 360, H = 120, mid = 70;
     const svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'score-svg', role: 'img' });
-    svg.setAttribute('aria-label', beats + '/' + unit + ' 박자 한 마디 악보');
+    svg.setAttribute('aria-label', beats + '/' + unit + RHT(' 박자 한 마디 악보'));
 
     svg.appendChild(el('rect', { x: 1, y: 1, width: W - 2, height: H - 2, rx: 12, class: 'paper' }));
     // 오선 (가운데 줄에 음표)

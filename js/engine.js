@@ -51,6 +51,8 @@
       // 연습 모드: every(간격) · unit('min' 분 | 'bar' 마디) · step(올릴 BPM) · target(목표 BPM)
       practice: null,
       poly: { on: false, n: 3 },
+      // v1.9.0 무음 마디 연습: play 마디 소리 내고 mute 마디 쉼 (화면은 계속 감)
+      gap: null,
       beatVol: 1, subVol: 0.6, polyVol: 0.7,
       // 타이밍별 소리: sound(음색) · pitch(반음) · hz(주파수일 때) · wave(파형)
       voices: {
@@ -328,11 +330,16 @@
     const level = accents[p] == null ? 2 : accents[p];
     const log = this.onSchedule ? {
       time: t, pulse: p, bar: this.bar, barIndex: prog ? this.barIndex : null,
-      level: level, bpm: bpm, countIn: countIn, subs: [], poly: []
+      level: level, bpm: bpm, countIn: countIn, subs: [], poly: [], muted: false
     } : null;
 
     const pat = st.pattern;
-    if (countIn) {
+    // v1.9.0 무음 마디: 곡 지도 · 합주가 아닐 때만. 소리만 쉬고 박 흐름(화면 · 진동)은 그대로
+    const gp = !prog ? st.gap : null;
+    const muted = !!(gp && gp.on && gp.play > 0 && gp.mute > 0 && (this.bar % (gp.play + gp.mute)) >= gp.play);
+    if (muted) {
+      /* 소리 없음 */
+    } else if (countIn) {
       // 카운트인: 높고 짧은 클릭, 첫 박은 조금 더 크게
       this.play('sub', t, (p === 0 ? 1.0 : 0.75) * st.beatVol);
     } else {
@@ -359,9 +366,10 @@
     this.events.push({
       time: t, pulse: p, bar: this.bar, level: countIn ? 2 : level,
       barIndex: prog ? this.barIndex : null, countIn: countIn,
-      dur: d, n: this.count++, bpm: bpm
+      dur: d, n: this.count++, bpm: bpm, muted: muted,
+      gapPos: gp && gp.on ? (this.bar % (gp.play + gp.mute)) : -1
     });
-    if (log) this.onSchedule(log);
+    if (log) { log.muted = muted; this.onSchedule(log); }
 
     this.pulse = p + 1;
     this.nextTime = t + d;
@@ -407,6 +415,9 @@
     }
     this.scheduled.push({ src: src, time: time });
   };
+
+  // v1.9.0: 화면이 꺼지거나 다른 앱으로 넘어가면 타이머가 드문드문 깨어나므로, 그동안은 더 멀리(1.6초) 미리 예약
+  Engine.prototype.setBackground = function (hidden) { this.lookahead = hidden ? 1.6 : 0.12; };
 
   // 한 타이밍 소리 미리 듣기
   Engine.prototype.previewRole = function (role) {

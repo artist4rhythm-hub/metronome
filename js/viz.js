@@ -16,12 +16,12 @@
 
   const MODES = [
     // [id, 이름, 설명, 프로]
-    ['highway', '다가오는 박', '다음 박을 미리 보며 맞춰요', true],
-    ['orbit', '마디 시계', '마디 안 지금 위치', true],
-    ['bounce', '통통 공', '공이 닿는 순간이 박', true],
-    ['ring', '모이는 원', '원이 겹치는 순간이 박', true],
-    ['conduct', '지휘 패턴', '지휘자가 젓는 모양 그대로', true],
-    ['coach', '타이밍 코치', '빠른지 늦은지 ms로', true]
+    ['highway', RHT('다가오는 박'), RHT('다음 박을 미리 보며 맞춰요'), true],
+    ['orbit', RHT('마디 시계'), RHT('마디 안 지금 위치'), true],
+    ['bounce', RHT('통통 공'), RHT('공이 닿는 순간이 박'), true],
+    ['ring', RHT('모이는 원'), RHT('원이 겹치는 순간이 박'), true],
+    ['conduct', RHT('지휘 패턴'), RHT('지휘자가 젓는 모양 그대로'), true],
+    ['coach', RHT('타이밍 코치'), RHT('빠른지 늦은지 ms로'), true]
   ];
 
   // 지휘 모양: 박마다 내려찍는 점(ictus)과, 다음 점까지 튀어 오르는 곡선의 조절점
@@ -265,10 +265,10 @@
       line(x0, y, x1, y, C.line, 2);
       [-100, -50, 0, 50, 100].forEach(function (v) {
         line(X(v), y - (v === 0 ? h * 0.24 : 6), X(v), y + (v === 0 ? h * 0.24 : 6), v === 0 ? C.ink : C.dot, v === 0 ? 2.5 : 1.5);
-        text(v === 0 ? '정확' : (v > 0 ? '+' : '−') + Math.abs(v), X(v), y + h * 0.33, 10, C.quiet, 500);
+        text(v === 0 ? RHT('정확') : (v > 0 ? '+' : '−') + Math.abs(v), X(v), y + h * 0.33, 10, C.quiet, 500);
       });
-      text('빠름', x0, y - h * 0.32, 11, C.quiet, 700, 'left');
-      text('늦음', x1, y - h * 0.32, 11, C.quiet, 700, 'right');
+      text(RHT('빠름'), x0, y - h * 0.32, 11, C.quiet, 700, 'left');
+      text(RHT('늦음'), x1, y - h * 0.32, 11, C.quiet, 700, 'right');
       const taps = co.taps;
       taps.forEach(function (tp, i) {
         const last = i === taps.length - 1;
@@ -283,10 +283,10 @@
         const avg = taps.reduce(function (a, x) { return a + x.ms; }, 0) / taps.length;
         const jit = Math.sqrt(taps.reduce(function (a, x) { return a + (x.ms - avg) * (x.ms - avg); }, 0) / taps.length);
         const good = Math.round(100 * taps.filter(function (x) { return Math.abs(x.ms) <= 20; }).length / taps.length);
-        const parts = ['방금 ' + say(last), '평균 ' + say(avg), taps.length > 2 ? '흔들림 ±' + jit.toFixed(0) : '', '정확 ' + good + '%'].filter(Boolean);
+        const parts = [RHT('방금 ') + say(last), RHT('평균 ') + say(avg), taps.length > 2 ? RHT('흔들림 ±') + jit.toFixed(0) : '', RHT('정확 ') + good + '%'].filter(Boolean);
         text(parts.join('   '), cxm, 14, 12, C.ink, 700);
       } else {
-        text(co.msg || '화면을 박에 맞춰 누르거나, 마이크를 켜고 연주해 보세요', cxm, 14, 12, C.quiet, 500);
+        text(co.msg || RHT('화면을 박에 맞춰 누르거나, 마이크를 켜고 연주해 보세요'), cxm, 14, 12, C.quiet, 500);
       }
       // 박 표시등
       const f = flash(st);
