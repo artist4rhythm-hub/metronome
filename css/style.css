@@ -1361,3 +1361,294 @@ html[lang="en"] .tabbar button, html[lang="en"] .tab { letter-spacing: 0; }
 @media (max-width: 360px) {
   html[lang="en"] .mode-seg button, html[lang="en"] .fit-tight .mode-seg button { padding: 0 7px; font-size: 12.5px; }
 }
+
+/* ===== v1.9.1 가로 화면 (A~H) =====
+   폰 · 패드를 가로로 돌리면 html.land + data-land="a~h".
+   홈의 부품(다이얼 · 박 보기 · 박 점 · − 탭 + · 칩 · 재생)을 .app 격자에 바로 놓음(.home 은 display: contents). */
+html.land { --sl: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)); --sr2: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)); }
+html.land .app {
+  display: grid; height: 100%; box-sizing: border-box;
+  column-gap: 16px; row-gap: 8px;
+  padding-left: max(14px, var(--sl)); padding-right: max(14px, var(--sr2));
+}
+html.land .home:not([hidden]) { display: contents; }
+html.land .top, html.land .view, html.land .tabs-inner { max-width: none; margin: 0; width: auto; }
+html.land .top { padding: 10px 0 0; min-width: 0; gap: 10px; }
+html.land .view { min-width: 0; min-height: 0; overflow-y: auto; padding-left: 0; padding-right: 0; }
+html.land .tabs { margin-bottom: 0; }
+html.land .dial { grid-area: dial; align-self: center; justify-self: center; }
+html.land .sring { grid-area: dial; align-self: center; justify-self: center; --sr: min(calc(100vh - 110px), 44vw, 560px); --sr: min(calc(100cqh - 110px), 44cqw, 560px); }
+html.land .pfocus { grid-area: dial; width: 100%; align-self: stretch; }
+html.land #pendulum, html.land #score, html.land #viz, html.land #prac { grid-area: view; align-self: center; justify-self: center; width: 100%; min-width: 0; }
+html.land #pendulum { max-width: min(440px, calc((100vh - 210px) * 2.2)); max-width: min(440px, calc((100cqh - 210px) * 2.2)); margin: 0; }
+html.land #score { max-width: 460px; }
+html.land #viz { height: clamp(64px, calc(100vh - 240px), 220px); height: clamp(64px, calc(100cqh - 240px), 220px); max-width: 520px; }
+html.land #prac { max-width: 460px; }
+html.land .beats { grid-area: beats; align-self: center; justify-self: center; }
+html.land .adjust { grid-area: adj; align-self: center; justify-self: stretch; justify-content: center; gap: 10px; min-width: 0; }
+html.land .adjust .tap { width: auto; flex: 1 1 auto; min-width: 92px; max-width: 220px; }
+html.land .chips { grid-area: chips; align-self: center; justify-self: center; min-width: 0; }
+html.land .play { grid-area: play; align-self: center; justify-self: center; --pl: clamp(64px, 14vh, 108px); --pl: clamp(64px, 14cqh, 108px); width: var(--pl); height: var(--pl); border-radius: 50%; }
+html.land .play svg { transform: scale(1.15); }
+html.land .tabs { grid-area: tabs; }
+html.land .top { grid-area: top; }
+/* 다른 화면(곡 지도 · 기록 · 편집)일 때 */
+html.land.land-other .view:not([hidden]) { grid-area: main; }
+
+/* 가로에서는 설정 창이 오른쪽에서 열림 */
+html.land .sheet {
+  left: auto; right: 0; top: 0; bottom: 0; width: min(460px, 64vw); max-width: none; max-height: none; margin: 0;
+  border-radius: 24px 0 0 24px; transform: translateX(105%);
+  padding-top: max(10px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  padding-right: max(20px, var(--sr2));
+}
+html.land .sheet.open { transform: none; }
+html.land .sheet .grab { display: none; }
+
+/* 아래 메뉴의 세 가지 모양: 왼쪽 세로 줄 · 아래 줄 · 작은 알약 · 오른쪽 글자 목록 */
+html.land[data-land="a"] .tabs, html.land[data-land="c"] .tabs, html.land[data-land="e"] .tabs {
+  border-top: 0; border-right: 1px solid var(--line); margin-left: calc(-1 * max(14px, var(--sl))); padding-left: var(--sl);
+}
+html.land[data-land="a"] .tabs-inner, html.land[data-land="c"] .tabs-inner, html.land[data-land="e"] .tabs-inner {
+  height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 8px 4px;
+}
+html.land[data-land="a"] .tab, html.land[data-land="c"] .tab, html.land[data-land="e"] .tab { min-height: 58px; }
+html.land[data-land="b"] .tabs, html.land[data-land="g"] .tabs { border: 0; background: none; }
+html.land[data-land="b"] .tabs-inner, html.land[data-land="g"] .tabs-inner { display: flex; justify-content: center; gap: 4px; padding: 0; }
+html.land[data-land="b"] .tab, html.land[data-land="g"] .tab { flex-direction: row; min-height: 44px; padding: 0 14px; border-radius: 22px; font-size: 14px; gap: 6px; }
+html.land[data-land="b"] .tab svg, html.land[data-land="g"] .tab svg { width: 18px; height: 18px; }
+html.land[data-land="b"] .tab[aria-current="page"], html.land[data-land="g"] .tab[aria-current="page"] { background: var(--brand); color: var(--brand-ink); }
+html.land[data-land="d"] .tabs, html.land[data-land="f"] .tabs { margin-inline: calc(-1 * max(14px, var(--sl))) calc(-1 * max(14px, var(--sr2))); }
+html.land[data-land="d"] .tabs-inner, html.land[data-land="f"] .tabs-inner { max-width: 640px; margin: 0 auto; padding-block: 2px 0; }
+html.land[data-land="d"] .tab, html.land[data-land="f"] .tab { min-height: 46px; flex-direction: row; gap: 6px; font-size: 13px; }
+html.land[data-land="h"] .tabs { border: 0; background: none; align-self: center; }
+html.land[data-land="h"] .tabs-inner { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 0; }
+html.land[data-land="h"] .tab { min-height: 44px; padding: 0 4px; font-size: 15px; }
+html.land[data-land="h"] .tab svg { display: none; }
+html.land[data-land="h"] .tab[aria-current="page"] { color: var(--accent-ink); }
+
+/* 숫자만 크게 (B · D · E 재생 중): 다이얼 둘레를 숨기고 숫자를 키움 */
+html.land[data-land="b"] .dial svg, html.land[data-land="d"] .dial svg, html.land.land-hide:not(.land-peek) .dial svg { display: none; }
+html.land[data-land="b"] .dial, html.land[data-land="d"] .dial, html.land.land-hide:not(.land-peek) .dial { width: auto; height: auto; border-radius: 20px; }
+html.land[data-land="b"] .dial-center, html.land[data-land="d"] .dial-center, html.land.land-hide:not(.land-peek) .dial-center { position: static; border-radius: 20px; padding: 0 8px; }
+html.land[data-land="b"] .tempo-name, html.land[data-land="d"] .tempo-name { max-width: none; }
+/* 박 점을 굵은 막대로 (B · D · E 재생 중) */
+html.land[data-land="b"] .beats, html.land[data-land="d"] .beats, html.land.land-hide:not(.land-peek) .beats { max-width: none; width: 100%; gap: 10px; justify-self: stretch; }
+html.land[data-land="b"] .beat, html.land[data-land="d"] .beat, html.land.land-hide:not(.land-peek) .beat { flex: 1 1 0; min-width: 0; }
+html.land[data-land="b"] .beat .dot, html.land[data-land="d"] .beat .dot, html.land.land-hide:not(.land-peek) .beat .dot {
+  width: 100%; height: clamp(14px, 6vh, 36px); height: clamp(14px, 6cqh, 36px); border-radius: 999px;
+}
+html.land[data-land="b"] .lvl-1 .dot, html.land[data-land="d"] .lvl-1 .dot { height: clamp(8px, 3cqh, 18px); }
+html.land[data-land="b"] .beat.now .dot, html.land[data-land="d"] .beat.now .dot, html.land.land-hide .beat.now .dot { transform: none; }
+
+/* ---- A · 좌우 2단 (기본) · E 멈춤 상태도 같음 ---- */
+html.land[data-land="a"] .app, html.land[data-land="e"] .app {
+  grid-template-columns: calc(76px + var(--sl)) minmax(0, 1fr) minmax(210px, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "tabs dial top top" "tabs dial view view" "tabs dial adj play" "tabs beats chips play";
+  padding-bottom: 8px;
+}
+html.land[data-land="a"] .dial, html.land[data-land="e"] .dial {
+  --d: min(calc(100vh - 100px), calc((100vw - 300px) / 2), 600px); --d: min(calc(100cqh - 100px), calc((100cqw - 300px) / 2), 600px);
+}
+html.land[data-land="a"].land-other .app, html.land[data-land="c"].land-other .app, html.land[data-land="e"].land-other .app {
+  grid-template-columns: calc(76px + var(--sl)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "tabs top" "tabs main";
+}
+
+/* ---- E · 집중형: 재생하면 숫자 · 박 막대 · 멈춤만 ---- */
+html.land[data-land="e"].land-hide:not(.land-peek) .app {
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "dial play" "beats beats" "hint hint"; padding: 14px max(20px, var(--sr2)) 14px max(20px, var(--sl)); row-gap: 14px;
+}
+html.land.land-hide:not(.land-peek) .top, html.land.land-hide:not(.land-peek) .tabs, html.land.land-hide:not(.land-peek) .adjust,
+html.land.land-hide:not(.land-peek) .chips, html.land.land-hide:not(.land-peek) #pendulum, html.land.land-hide:not(.land-peek) #score,
+html.land.land-hide:not(.land-peek) #viz, html.land.land-hide:not(.land-peek) #prac { display: none !important; }
+html.land.land-hide:not(.land-peek) .dial { justify-self: start; pointer-events: none; }
+html.land.land-hide:not(.land-peek) .bpm-num { font-size: min(30vh, 18vw); font-size: min(30cqh, 18cqw); }
+html.land.land-hide:not(.land-peek) .beats { height: 100%; align-self: stretch; align-items: stretch; pointer-events: none; }
+html.land.land-hide:not(.land-peek) .beat { justify-content: flex-end; }
+html.land.land-hide:not(.land-peek) .beat .dot { height: 100%; flex: 1; border-radius: 28px; }
+html.land.land-hide:not(.land-peek) .beat .lbl { font-size: 15px; }
+html.land.land-hide:not(.land-peek) .play { justify-self: end; align-self: start; }
+
+/* ---- B · 무대형 ---- */
+html.land[data-land="b"] .app {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) clamp(112px, 15vw, 200px);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "top top adj" "dial view adj" "beats beats adj" "chips tabs play";
+  padding-bottom: 10px;
+}
+html.land[data-land="b"] .dial { justify-self: start; }
+html.land[data-land="b"] .bpm-num { font-size: min(34vh, 17vw); font-size: min(34cqh, 17cqw); letter-spacing: -0.04em; }
+html.land[data-land="b"] .bpm-unit, html.land[data-land="b"] .tempo-name { font-size: 14px; }
+html.land[data-land="b"] .adjust { flex-direction: column; align-self: stretch; justify-content: center; padding-top: 10px; }
+html.land[data-land="b"] .adjust .round, html.land[data-land="b"] .adjust .tap { width: 100%; max-width: none; height: clamp(48px, 15vh, 96px); height: clamp(48px, 15cqh, 96px); border-radius: 20px; flex: 0 0 auto; }
+html.land[data-land="b"] .adjust .tap { justify-content: center; gap: 10px; }
+html.land[data-land="b"] .chips { justify-self: start; }
+html.land[data-land="b"] .tabs { align-self: center; justify-self: end; }
+html.land[data-land="b"].land-other .app, html.land[data-land="g"].land-other .app {
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top tabs" "main main";
+}
+html.land[data-land="b"].land-other .tabs, html.land[data-land="g"].land-other .tabs { align-self: end; }
+
+/* ---- C · 작업대형: 왼쪽 조작, 오른쪽 패널(박 보기 · 칩) ---- */
+html.land[data-land="c"] .app {
+  grid-template-columns: calc(76px + var(--sl)) minmax(0, 1fr) auto minmax(0, 1.1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "tabs dial dial top" "tabs dial dial view" "tabs beats beats view" "tabs adj play chips";
+  padding-bottom: 8px;
+}
+html.land[data-land="c"] .app::before {
+  content: ""; grid-column: 4; grid-row: 2 / 5; margin: 0 -12px -4px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line);
+}
+html.land[data-land="c"].land-other .app::before { display: none; }
+html.land[data-land="c"] .dial { --d: min(calc(100vh - 170px), calc((100vw - 330px) * 0.46), 560px); --d: min(calc(100cqh - 170px), calc((100cqw - 330px) * 0.46), 560px); }
+html.land[data-land="c"] .play { --pl: clamp(60px, 13cqh, 100px); }
+html.land[data-land="c"] .top { justify-content: space-between; }
+
+/* ---- D · 페달보드형: − · 숫자 · + · 시작 큰 버튼 ---- */
+html.land[data-land="d"] .app {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "top top chips chips" "minus dial plus play" "minus beats plus play" "minus tapx plus play" "tabs tabs tabs tabs";
+  column-gap: 12px; row-gap: 10px;
+}
+html.land[data-land="d"] .adjust { display: contents; }
+html.land[data-land="d"] #minus { grid-area: minus; }
+html.land[data-land="d"] #plus { grid-area: plus; }
+html.land[data-land="d"] #tap { grid-area: tapx; width: 100%; max-width: none; align-self: end; }
+html.land[data-land="d"] #minus, html.land[data-land="d"] #plus {
+  width: 100%; height: 100%; border-radius: 26px; font-size: clamp(34px, 10vh, 64px); font-size: clamp(34px, 10cqh, 64px); min-height: 0;
+}
+html.land[data-land="d"] .play { width: 100%; height: 100%; border-radius: 26px; }
+html.land[data-land="d"] .play svg { transform: scale(1.6); }
+html.land[data-land="d"] .bpm-num { font-size: min(26vh, 11vw); font-size: min(26cqh, 11cqw); }
+html.land[data-land="d"] .dial { align-self: end; }
+html.land[data-land="d"] #pendulum, html.land[data-land="d"] #score, html.land[data-land="d"] #viz, html.land[data-land="d"] #prac { display: none !important; }
+html.land[data-land="d"] .chips { justify-self: end; }
+html.land[data-land="d"].land-other .app, html.land[data-land="f"].land-other .app {
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top" "main" "tabs";
+}
+
+/* ---- F · 둥근 메뉴형: 가운데 다이얼, 왼쪽 칩 · 오른쪽 버튼 ---- */
+html.land[data-land="f"] .app {
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "brand dial dial dial acts" "chips dial dial dial acts" "chips beats beats beats acts" "tapx minus play plus acts" "tabs tabs tabs tabs tabs";
+  column-gap: 14px;
+}
+html.land[data-land="f"]:not(.land-other) .top { display: contents; }
+html.land[data-land="f"] .brand { grid-area: brand; align-self: start; padding-top: 10px; }
+html.land[data-land="f"] .top-actions { grid-area: acts; flex-direction: column; align-self: center; justify-self: end; gap: 12px; }
+html.land[data-land="f"] .top-actions .icon-btn { width: 56px; height: 56px; border-radius: 28px; }
+html.land[data-land="f"] .chips { flex-direction: column; align-items: flex-start; justify-self: start; }
+html.land[data-land="f"] .adjust { display: contents; }
+html.land[data-land="f"] #minus { grid-area: minus; }
+html.land[data-land="f"] #plus { grid-area: plus; }
+html.land[data-land="f"] #tap { grid-area: tapx; justify-self: start; width: 140px; }
+html.land[data-land="f"] .dial { --d: min(calc(100vh - 250px), calc(100vw - 420px), 620px); --d: min(calc(100cqh - 250px), calc(100cqw - 420px), 620px); }
+html.land[data-land="f"] #pendulum, html.land[data-land="f"] #score, html.land[data-land="f"] #viz, html.land[data-land="f"] #prac { display: none !important; }
+html.land[data-land="f"] .play { --pl: clamp(60px, 13cqh, 100px); }
+
+/* ---- G · 카드형: 위 알약 메뉴 + 흰 카드 ---- */
+html.land[data-land="g"] .app {
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand tabs acts" "dial view view" "dial adj play" "beats chips play";
+  padding: 0 max(26px, var(--sr2)) 18px max(26px, var(--sl)); row-gap: 8px; column-gap: 18px;
+  background: var(--chip);
+}
+html.land[data-land="g"]:not(.land-other) .top { display: contents; }
+html.land[data-land="g"] .brand { grid-area: brand; padding-top: 10px; }
+html.land[data-land="g"] .top-actions { grid-area: acts; padding-top: 10px; }
+html.land[data-land="g"] .tabs { padding-top: 10px; }
+html.land[data-land="g"] .app::before {
+  content: ""; grid-column: 1 / -1; grid-row: 2 / 5; margin: 0 -14px -6px; border-radius: 28px; background: var(--surface); box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+html.land[data-land="g"].land-other .app::before { display: none; }
+html.land[data-land="g"] .dial { --d: min(calc(100vh - 140px), calc((100vw - 300px) / 2), 600px); --d: min(calc(100cqh - 140px), calc((100cqw - 300px) / 2), 600px); }
+
+/* ---- H · 카메라형: 왼쪽 설정 줄, 가운데 숫자, 오른쪽 화면 목록 + 큰 재생 ---- */
+html.land[data-land="h"] .app {
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand acts acts tabs play" "chips dial view tabs play" "chips beats beats tabs play" "chips adj adj tabs play";
+  padding-bottom: 8px; column-gap: 18px;
+}
+html.land[data-land="h"]:not(.land-other) .top { display: contents; }
+html.land[data-land="h"] .brand { grid-area: brand; padding-top: 10px; }
+html.land[data-land="h"] .top-actions { grid-area: acts; padding-top: 10px; justify-self: center; }
+html.land[data-land="h"] .chips { flex-direction: column; align-items: stretch; align-self: center; }
+html.land[data-land="h"] .play { --pl: clamp(72px, 22vh, 150px); --pl: clamp(72px, 22cqh, 150px); box-shadow: 0 0 0 6px var(--surface), 0 0 0 9px var(--accent); }
+html.land[data-land="h"] .play:not(.playing) { box-shadow: 0 0 0 6px var(--surface), 0 0 0 9px var(--brand); }
+html.land[data-land="h"] .dial { --d: min(calc(100vh - 210px), calc((100vw - 470px) / 2), 600px); --d: min(calc(100cqh - 210px), calc((100cqw - 470px) / 2), 600px); }
+html.land[data-land="h"].land-other .app {
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top tabs" "main tabs";
+}
+html.land[data-land="h"].land-other .play { display: none; }
+
+/* 낮은 화면 (아이폰 SE · mini 가로) */
+@media (max-height: 360px) {
+  html.land .round { width: 50px; height: 50px; font-size: 24px; }
+  html.land .tap { height: 50px; }
+  html.land .chip { min-height: 40px; font-size: 13px; padding: 0 10px; }
+  html.land .beat { min-height: 44px; }
+  html.land .top { padding-top: 6px; }
+  html.land .icon-btn { width: 40px; height: 40px; }
+  html.land[data-land="a"] .tab, html.land[data-land="c"] .tab, html.land[data-land="e"] .tab { min-height: 48px; font-size: 10px; }
+}
+/* 가로 설정 목록 */
+.land-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lw { align-items: flex-start; text-align: left; padding: 10px 12px; min-height: 64px; }
+html.land[data-land="b"] .tab, html.land[data-land="g"] .tab { white-space: nowrap; flex: 0 0 auto; }
+html.land[data-land="b"] .tab svg, html.land[data-land="g"] .tab svg { display: none; }
+html.land[data-land="b"] .tabs-inner, html.land[data-land="g"] .tabs-inner { flex-wrap: nowrap; }
+html.land[data-land="h"] .tab { min-width: 64px; justify-content: center; align-items: flex-end; white-space: nowrap; }
+
+/* 좁은 가로 화면 (아이폰 SE · mini 등 폭 760px 이하) */
+html.land .round { flex-shrink: 0; }
+html.land[data-land="c"] .app { grid-template-columns: calc(76px + var(--sl)) minmax(220px, 1fr) auto minmax(0, 1.1fr); }
+@media (max-width: 760px) {
+  /* B · G 알약 메뉴는 그림만 */
+  html.land[data-land="b"] .tab, html.land[data-land="g"] .tab { font-size: 0; width: 44px; padding: 0; justify-content: center; gap: 0; }
+  html.land[data-land="b"] .tab svg, html.land[data-land="g"] .tab svg { display: block; width: 20px; height: 20px; }
+  html.land[data-land="g"] .mode-seg { display: none; }
+  /* H: 박 보기를 접고 숫자를 크게 */
+  html.land[data-land="h"] .app { grid-template-areas: "brand acts acts tabs play" "chips dial dial tabs play" "chips beats beats tabs play" "chips adj adj tabs play"; }
+  html.land[data-land="h"] #pendulum, html.land[data-land="h"] #score, html.land[data-land="h"] #viz, html.land[data-land="h"] #prac { display: none !important; }
+  html.land[data-land="h"] .dial { --d: min(calc(100cqh - 200px), calc(100cqw - 400px)); }
+  html.land[data-land="h"] .play { --pl: clamp(64px, 22cqh, 96px); }
+  html.land[data-land="h"] .mode-seg { display: none; }
+}
+@media (max-height: 360px) {
+  html.land[data-land="d"] .tempo-name, html.land[data-land="d"] .bpm-unit { display: none; }
+  html.land[data-land="d"] .bpm-num { font-size: min(20cqh, 11cqw); }
+  html.land .tempo-name { display: none; }
+}
+@media (max-width: 760px) {
+  html.land[data-land="c"] .app { grid-template-columns: calc(76px + var(--sl)) minmax(230px, 1.5fr) auto minmax(0, 0.9fr); }
+  html.land[data-land="c"] .dial { --d: min(calc(100cqh - 150px), calc(100cqw - 400px)); }
+  html.land[data-land="c"] .chips { flex-wrap: wrap; }
+}
+/* 큰 가로 화면 (패드 · 컴퓨터): 버튼 · 글자를 한 단계 크게 */
+@media (min-height: 700px) and (min-width: 1000px) {
+  html.land .round { width: 72px; height: 72px; font-size: 32px; }
+  html.land .tap { height: 72px; font-size: 19px; max-width: 280px; }
+  html.land .chip { min-height: 52px; font-size: 16px; padding: 0 18px; }
+  html.land .icon-btn { width: 52px; height: 52px; border-radius: 26px; }
+  html.land .icon-btn svg { width: 24px; height: 24px; }
+  html.land .logo { width: 44px; height: 44px; }
+  html.land .mode-seg button { font-size: 15px; }
+  html.land .beat { font-size: 15px; min-width: 56px; }
+  html.land:not([data-land="b"]):not([data-land="d"]):not(.land-hide) .beats:not(.many) .dot { transform: scale(1.35); }
+  html.land:not([data-land="b"]):not([data-land="d"]):not(.land-hide) .beats:not(.many) .beat.now .dot { transform: scale(1.5); }
+  html.land .top { padding-top: 18px; }
+  html.land[data-land="a"] .tab, html.land[data-land="c"] .tab, html.land[data-land="e"] .tab { font-size: 13px; min-height: 72px; }
+  html.land[data-land="a"] .app, html.land[data-land="c"] .app, html.land[data-land="e"] .app { grid-template-columns: calc(96px + var(--sl)) minmax(0, 1fr) minmax(210px, 1fr) auto; }
+  html.land[data-land="c"] .app { grid-template-columns: calc(96px + var(--sl)) minmax(220px, 1fr) auto minmax(0, 1.1fr); }
+  html.land[data-land="d"] .tab, html.land[data-land="f"] .tab, html.land[data-land="h"] .tab { font-size: 16px; min-height: 56px; }
+  html.land[data-land="b"] .tab, html.land[data-land="g"] .tab { font-size: 16px; min-height: 52px; padding: 0 18px; }
+  html.land[data-land="d"] .bpm-num { font-size: min(26cqh, 15cqw); }
+  html.land[data-land="h"] .tab { font-size: 18px; }
+  html.land .tempo-name, html.land .bpm-unit { font-size: 15px; }
+}

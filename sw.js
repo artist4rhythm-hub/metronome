@@ -1,6 +1,6 @@
 /* 리듬 하우스 메트로놈 — 오프라인 저장
    새 버전을 올릴 때마다 아래 CACHE 이름의 숫자를 바꿔 주세요. */
-const CACHE = 'rhm-v1-9-0'; // 1.9.0 영어 화면 · 무음 마디 · 글꼴 내장
+const CACHE = 'rhm-v1-9-1'; // 1.9.1 가로 화면 A~H
 const FILES = [
   './',
   './index.html',

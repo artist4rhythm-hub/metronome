@@ -56,7 +56,8 @@
     skin: 'forest', appearance: 'auto',
     practice: { on: false, every: 5, unit: 'min', step: 5, target: 140 },
     gap: { on: false, play: 4, mute: 4 }, // v1.9.0 무음 마디 연습
-    timer: 0, pracBig: false, ui: 'basic'
+    timer: 0, pracBig: false, ui: 'basic',
+    land: 'a' // v1.9.1 가로 화면 구성 (a~h)
   };
   const ROLES = ['accent', 'beat', 'sub', 'poly'];
 
@@ -71,6 +72,7 @@
         const v = JSON.parse(raw);
         s = Object.assign(s, v);
         s.poly = Object.assign({ on: false, n: 3 }, v.poly || {});
+        if (!/^[a-h]$/.test(String(v.land || ''))) s.land = 'a';
         // 예전 버전 설정 옮기기
         const base = JSON.parse(JSON.stringify(DEFAULTS.voices));
         if (!v.voices && v.sound) ROLES.forEach(function (r) { base[r].sound = v.sound; });
@@ -842,6 +844,7 @@
       b.addEventListener('click', function () { S.flash = b.dataset.flash; renderScreenSheet(); save(); });
     });
     buildViewGrid();
+    buildLandGrid();
     const canVibrate = !!PLUG.Haptics || typeof navigator.vibrate === 'function';
     $('vibrate').disabled = !canVibrate;
     if (!canVibrate) $('vibrateNote').textContent = RHT('이 기기의 브라우저는 지원하지 않아요 · 앱 버전에서 지원');
@@ -863,6 +866,7 @@
       b.setAttribute('aria-pressed', String(b.dataset.flash === S.flash));
     });
     renderViewGrid();
+    renderLandGrid();
     $('vibrate').checked = S.vibrate && !$('vibrate').disabled;
     $('wake').checked = S.wake;
     $('offset').value = S.offset;
@@ -2158,6 +2162,7 @@
       const on = t.dataset.view === name || (name === 'editor' && t.dataset.view === 'songs');
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
+    document.documentElement.classList.toggle('land-other', name !== 'home');
     if (name === 'home') { renderAll(); scheduleFit(); }
     if (name === 'log') renderLog();
   }
@@ -2278,6 +2283,7 @@
     if (!p && logLast != null) logStop();
     renderTempo();
     $('play').classList.toggle('playing', p);
+    landPlaying(p);
     $('play').setAttribute('aria-label', p ? RHT('멈춤') : RHT('재생'));
     if (!p) clearBeat();
     if (window.RH && window.RH.onPlayState) window.RH.onPlayState(p, !!engine.program);
@@ -2540,9 +2546,19 @@
   function fitHome() {
     fitRaf = 0;
     const home = $('viewHome');
-    if (!home || home.hidden || !home.clientHeight) return;
+    if (!home || home.hidden) return;
+    if (!document.documentElement.classList.contains('land') && !home.clientHeight) return;
     if (home.classList.contains('focus')) { home.style.setProperty('--fit', '1'); return; }
     const root = document.documentElement;
+    // v1.9.1 가로 화면: 크기는 CSS가 화면에 맞춰 정함 (세로용 맞춤 계산은 쉼)
+    if (root.classList.contains('land')) {
+      root.classList.remove('fit-tight');
+      home.classList.remove('no-view', 'scroll');
+      home.style.setProperty('--fit', '1');
+      home.style.removeProperty('--vfit');
+      svgMins();
+      return;
+    }
     root.classList.remove('fit-tight');
     home.classList.remove('no-view');
     home.style.removeProperty('--vfit');
@@ -2608,6 +2624,7 @@
     fitRaf = (window.requestAnimationFrame || setTimeout)(fitHome);
   }
   window.addEventListener('resize', scheduleFit);
+  applyLand();
   window.addEventListener('rh-layout', scheduleFit); // 옛 기종 도우미가 간격을 다시 넣었을 때
   window.addEventListener('orientationchange', function () { setTimeout(fitHome, 250); });
   try { new ResizeObserver(scheduleFit).observe($('viewHome')); } catch (e) { /* 옛 기종: resize로 대신 */ }
@@ -2690,8 +2707,10 @@
   });
 
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
-  const APP_VERSION = '1.9.0';
+  const APP_VERSION = '1.9.1';
   const CHANGELOG = [
+    ['1.9.1', '2026-12-11', [RHT('가로 화면이 생겼어요. 폰 · 패드를 가로로 돌리면 화면을 넓게 써요. 설정 → 가로 화면에서 여덟 가지(A~H) 중에 고를 수 있어요. 기본은 A예요.'),
+      RHT('가로 화면에서는 설정 창이 오른쪽에서 열려요.')]],
     ['1.9.0', '2026-12-04', [RHT('영어 화면이 생겼어요. 설정 → 언어에서 한국어 · English를 골라요.'),
       RHT('무음 마디 연습이 생겼어요 (연습 설정). 몇 마디는 클릭이 나고 몇 마디는 조용해져서, 속으로 박을 지키는 연습을 해요.'),
       RHT('지금 빠르기 · 박자 · 분할을 링크로 복사해서 보낼 수 있어요 (설정 → 지금 설정 나누기).'),
@@ -3066,6 +3085,113 @@
   $('micBtn').addEventListener('click', function () { if (coach.mic) micOff(); else micOn(); });
 
   /* 설정의 박 보기 카드 */
+  /* ---------- v1.9.1: 가로 화면 구성 (A~H) ----------
+     폰 · 패드를 가로로 돌리면 html에 .land 와 data-land="a~h" 가 붙고, 배치는 CSS가 맡음.
+     E(집중형): 재생하면 박과 숫자만 남고, 화면을 누르면 3초 동안 조작이 다시 보임.
+     G(카드형): 화면을 옆으로 밀면 메트로놈 · 곡 지도 · 기록이 넘어감. */
+  function landList() { return [
+    ['a', RHT('A · 좌우 2단'), RHT('왼쪽 다이얼, 오른쪽 조작 · 기본')],
+    ['b', RHT('B · 무대형'), RHT('큰 숫자와 박 막대, 조작은 오른쪽 띠')],
+    ['c', RHT('C · 작업대형'), RHT('조작 옆에 박 보기 패널')],
+    ['d', RHT('D · 페달보드형'), RHT('화면 가득 큰 버튼 네 개')],
+    ['e', RHT('E · 집중형'), RHT('재생하면 박만 남고, 누르면 조작이 나와요')],
+    ['f', RHT('F · 둥근 메뉴형'), RHT('가운데 다이얼, 기능은 양옆에')],
+    ['g', RHT('G · 카드형'), RHT('옆으로 밀어 메트로놈 · 곡 지도 · 기록')],
+    ['h', RHT('H · 카메라형'), RHT('오른쪽 큰 재생 버튼, 화면 글자 목록')]
+  ]; }
+  function applyLand() {
+    const root = document.documentElement;
+    const w = window.innerWidth, h = window.innerHeight;
+    const on = w >= 560 && w > h * 1.12;
+    const was = root.classList.contains('land');
+    root.classList.toggle('land', on);
+    root.setAttribute('data-land', S.land || 'a');
+    if (!on) root.classList.remove('land-hide', 'land-peek');
+    else landPlaying(engine.playing);
+    if (was !== on) scheduleFit();
+  }
+  var landPeekT = 0, landHintShown = false;
+  function landPlaying(p) {
+    const root = document.documentElement;
+    const hide = !!p && S.land === 'e' && root.classList.contains('land') && !engine.program;
+    root.classList.toggle('land-hide', hide);
+    if (!hide) { root.classList.remove('land-peek'); clearTimeout(landPeekT); }
+    else if (!landHintShown) { landHintShown = true; toast(RHT('화면을 누르면 조작이 잠깐 나와요')); }
+  }
+  document.addEventListener('pointerdown', function (e) {
+    const root = document.documentElement;
+    if (!root.classList.contains('land-hide')) return;
+    if (e.target.closest && e.target.closest('#play, .sheet')) return;
+    root.classList.add('land-peek');
+    clearTimeout(landPeekT);
+    landPeekT = setTimeout(function () { root.classList.remove('land-peek'); }, 3000);
+  }, true);
+  // G(카드형): 옆으로 밀어 화면 넘기기
+  (function () {
+    let sx = 0, sy = 0, ok = false;
+    const ORDER = ['home', 'songs', 'log'];
+    const app = $('app');
+    app.addEventListener('pointerdown', function (e) {
+      const root = document.documentElement;
+      ok = root.classList.contains('land') && S.land === 'g' && e.isPrimary !== false &&
+        !(e.target.closest && e.target.closest('.dial, .tap, .sring, .beats, input, select, textarea, .editor, .viz, [role="slider"]'));
+      sx = e.clientX; sy = e.clientY;
+    });
+    app.addEventListener('pointerup', function (e) {
+      if (!ok) return;
+      ok = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) < 80 || Math.abs(dy) > 60) return;
+      const cur = document.querySelector('.tab[data-view][aria-current="page"]');
+      let i = ORDER.indexOf(cur ? cur.dataset.view : 'home');
+      if (i < 0) i = 0;
+      const j = i + (dx < 0 ? 1 : -1);
+      if (j < 0 || j >= ORDER.length) return;
+      const tab = document.querySelector('.tab[data-view="' + ORDER[j] + '"]');
+      if (tab) tab.click();
+    });
+  })();
+  window.addEventListener('resize', applyLand);
+  window.addEventListener('orientationchange', function () { setTimeout(applyLand, 250); });
+  function buildLandGrid() {
+    const box = $('landGrid');
+    if (!box) return;
+    landList().forEach(function (v) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vw lw';
+      b.setAttribute('role', 'radio');
+      b.dataset.land = v[0];
+      const nm = document.createElement('span');
+      nm.className = 'vw-name';
+      nm.textContent = v[1];
+      const ds = document.createElement('span');
+      ds.className = 'vw-desc';
+      ds.textContent = v[2];
+      b.appendChild(nm);
+      b.appendChild(ds);
+      b.addEventListener('click', function () {
+        S.land = v[0];
+        renderLandGrid();
+        applyLand();
+        landPlaying(engine.playing);
+        scheduleFit();
+        save();
+        if (!document.documentElement.classList.contains('land')) toast(RHT('폰 · 패드를 가로로 돌리면 바뀌어요'));
+      });
+      box.appendChild(b);
+    });
+  }
+  function renderLandGrid() {
+    const box = $('landGrid');
+    if (!box) return;
+    box.querySelectorAll('.lw').forEach(function (b) {
+      const on = b.dataset.land === S.land;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+
   function buildViewGrid() {
     const box = $('viewGrid');
     VIEW_LIST.forEach(function (v) {
