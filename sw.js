@@ -1,6 +1,6 @@
 /* 리듬 하우스 메트로놈 — 오프라인 저장
    새 버전을 올릴 때마다 아래 CACHE 이름의 숫자를 바꿔 주세요. */
-const CACHE = 'rhm-v1-9-1'; // 1.9.1 가로 화면 A~H
+const CACHE = 'rhm-v1-9-1b'; // 1.9.1 + 방침 연락처 · 지원 페이지
 const FILES = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const FILES = [
   './js/vendor/jsQR.js',
   './privacy.html',
   './privacy-en.html',
+  './support.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png'
