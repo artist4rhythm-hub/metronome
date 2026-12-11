@@ -172,6 +172,8 @@
   // [id, 이름, 설명, 프로, 밝게 견본[bg, surface, brand, accent, ink, dot, brandInk], 어둡게 견본]
   const SKINS = [["forest", RHT("숲"), RHT("짙은 녹색 · 기본"), false, ["#F6F7F4", "#FFFFFF", "#123B2A", "#E8590C", "#14231B", "#C3CCC6", "#FFFFFF"], ["#101418", "#182024", "#7FC4A0", "#F08C4A", "#EEF2F0", "#3A4542", "#0E1A14"]], ["contrast", RHT("고대비"), RHT("가장 또렷하게 · 시력 배려"), false, ["#FFFFFF", "#FFFFFF", "#000000", "#0040C1", "#000000", "#8F8F8F", "#FFFFFF"], ["#000000", "#0B0B0B", "#FFE500", "#00E1FF", "#FFFFFF", "#6E6E6E", "#000000"]], ["ocean", RHT("바다"), RHT("네이비 · 산호"), true, ["#EAF2F9", "#FFFFFF", "#0B3D66", "#E0482F", "#0F1E2E", "#BFCAD5", "#FFFFFF"], ["#0B1420", "#13202E", "#6FB7E8", "#FF7A62", "#EAF1F8", "#33465C", "#06182A"]], ["sunset", RHT("노을"), RHT("자주 · 주황"), true, ["#FCEEE6", "#FFFAF7", "#6A1F45", "#E4572E", "#2A1712", "#DCC7BB", "#FFFFFF"], ["#1A1012", "#24171A", "#F2A07B", "#FF8A5C", "#F8ECE8", "#4A3436", "#2A0F08"]], ["classic", RHT("클래식"), RHT("호두나무 · 황동"), true, ["#F7F1E8", "#FFFDF8", "#4A2C17", "#A86A12", "#241A12", "#D3C3AE", "#F7E7C6"], ["#15100B", "#1F1811", "#D9A84E", "#E07B39", "#F5ECDD", "#45382A", "#1E1407"]], ["stage", RHT("무대"), RHT("검정 · 네온 · 공연용"), true, ["#EEEEF6", "#FFFFFF", "#1E1E2C", "#D6006A", "#12121A", "#C6C6D3", "#D4FF5A"], ["#07070B", "#121219", "#C8FF3D", "#FF3D8B", "#F4F4FA", "#34344A", "#0A0F00"]], ["ink", RHT("먹"), RHT("흑백 · 붉은 점"), true, ["#F5F5F3", "#FFFFFF", "#1A1A1A", "#D32F2F", "#111111", "#C4C4BF", "#FFFFFF"], ["#0E0E0E", "#181818", "#EDEDEA", "#FF5A4F", "#F0F0EE", "#3C3C3A", "#111111"]], ["blossom", RHT("벚꽃"), RHT("분홍 · 청록 · 어린 학생용"), true, ["#FFF6F8", "#FFFFFF", "#9D2B5B", "#0B7C7C", "#2B1420", "#E7C6D2", "#FFFFFF"], ["#1A0F15", "#24161E", "#F59BBE", "#4FD1C5", "#FBEFF4", "#4C3441", "#2B0A18"]]];
   const PRO_OPEN = true; // 시범 기간: 프로 테마도 모두 열어 둠
+  // 무료로 모두 열어 둔 동안에는 PRO 표시를 숨김 (앱 심사: 아직 없는 유료 기능을 암시하지 않도록)
+  document.documentElement.classList.toggle('pro-open', PRO_OPEN);
   const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function resolvedMode() {
     if (S.appearance === 'light' || S.appearance === 'dark') return S.appearance;
@@ -833,7 +835,7 @@
     document.querySelectorAll('[data-appearance]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.appearance === S.appearance));
     });
-    $('proNote').hidden = !PRO_OPEN;
+    $('proNote').hidden = true;
   }
 
   function buildScreenSheet() {
