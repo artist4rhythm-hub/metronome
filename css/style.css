@@ -287,6 +287,9 @@
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html, body { height: 100%; }
+/* v1.9.2: 화면 확대 · 축소 막기 — 두 번 탭 확대 · 글자 크기 자동 조절 끔 (손가락 두 개 확대는 app.js 에서 막음) */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+input, select, textarea { font-size: max(16px, 1em); }
 body {
   margin: 0;
   background: var(--bg);
@@ -1447,11 +1450,19 @@ html.land[data-land="a"] .app, html.land[data-land="e"] .app {
   grid-template-columns: calc(76px + var(--sl)) minmax(0, 1fr) minmax(210px, 1fr) auto;
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   grid-template-areas: "tabs dial top top" "tabs dial view view" "tabs dial adj play" "tabs beats chips play";
-  padding-bottom: 8px;
+  padding-bottom: max(8px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+/* v1.9.2: 왼쪽 메뉴 줄이 화면 아래 끝까지 (아래 회색 띠 없앰) */
+html.land[data-land="a"] .tabs, html.land[data-land="c"] .tabs, html.land[data-land="e"] .tabs {
+  margin-bottom: calc(-1 * max(8px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))));
 }
 html.land[data-land="a"] .dial, html.land[data-land="e"] .dial {
-  --d: min(calc(100vh - 100px), calc((100vw - 300px) / 2), 600px); --d: min(calc(100cqh - 100px), calc((100cqw - 300px) / 2), 600px);
+  --d: min(calc(100vh - 96px), calc((100vw - 140px) * 0.5), 620px); --d: min(calc(100cqh - 96px), calc((100cqw - 140px) * 0.5), 620px);
+  align-self: end; margin-bottom: 4px;
 }
+/* v1.9.2: 박 점은 다이얼 바로 아래에 붙여 한 덩어리로 */
+html.land[data-land="a"] .beats, html.land[data-land="e"]:not(.land-hide) .beats, html.land[data-land="e"].land-peek .beats { align-self: start; }
+html.land[data-land="a"] #pendulum, html.land[data-land="e"] #pendulum { max-width: min(520px, calc((100vh - 210px) * 2.2)); max-width: min(520px, calc((100cqh - 210px) * 2.2)); }
 html.land[data-land="a"].land-other .app, html.land[data-land="c"].land-other .app, html.land[data-land="e"].land-other .app {
   grid-template-columns: calc(76px + var(--sl)) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "tabs top" "tabs main";
 }
@@ -1627,6 +1638,7 @@ html.land[data-land="c"] .app { grid-template-columns: calc(76px + var(--sl)) mi
   html.land .tempo-name { display: none; }
 }
 @media (max-width: 760px) {
+  html.land[data-land="a"] .dial, html.land[data-land="e"] .dial { --d: min(calc(100cqh - 96px), calc(100cqw - 470px)); }
   html.land[data-land="c"] .app { grid-template-columns: calc(76px + var(--sl)) minmax(230px, 1.5fr) auto minmax(0, 0.9fr); }
   html.land[data-land="c"] .dial { --d: min(calc(100cqh - 150px), calc(100cqw - 400px)); }
   html.land[data-land="c"] .chips { flex-wrap: wrap; }
@@ -1645,7 +1657,20 @@ html.land[data-land="c"] .app { grid-template-columns: calc(76px + var(--sl)) mi
   html.land:not([data-land="b"]):not([data-land="d"]):not(.land-hide) .beats:not(.many) .beat.now .dot { transform: scale(1.5); }
   html.land .top { padding-top: 18px; }
   html.land[data-land="a"] .tab, html.land[data-land="c"] .tab, html.land[data-land="e"] .tab { font-size: 13px; min-height: 72px; }
-  html.land[data-land="a"] .app, html.land[data-land="c"] .app, html.land[data-land="e"] .app { grid-template-columns: calc(96px + var(--sl)) minmax(0, 1fr) minmax(210px, 1fr) auto; }
+  html.land[data-land="a"] .app, html.land[data-land="c"] .app, html.land[data-land="e"] .app { grid-template-columns: calc(96px + var(--sl)) minmax(0, 1.1fr) minmax(210px, 1fr) auto; column-gap: 28px; row-gap: 14px; }
+  html.land[data-land="a"] .app, html.land[data-land="e"]:not(.land-hide) .app, html.land[data-land="e"].land-peek .app { padding-bottom: max(20px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))); }
+  html.land[data-land="a"] .tabs, html.land[data-land="e"] .tabs { margin-bottom: calc(-1 * max(20px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))); }
+  /* 패드: 위 줄을 가로로 길게, 다이얼은 가운데 칸을 꽉 채우고 박 점은 버튼 줄 옆에 */
+  html.land[data-land="a"] .app, html.land[data-land="e"]:not(.land-hide) .app, html.land[data-land="e"].land-peek .app {
+    grid-template-areas: "tabs top top top" "tabs dial view view" "tabs beats adj play" "tabs beats chips play";
+  }
+  html.land[data-land="a"] .dial, html.land[data-land="e"]:not(.land-hide) .dial, html.land[data-land="e"].land-peek .dial {
+    --d: min(calc(100cqh - 290px), calc((100cqw - 200px) * 0.52), 680px); align-self: center; margin-bottom: 0;
+  }
+  html.land[data-land="a"] .beats, html.land[data-land="e"]:not(.land-hide) .beats, html.land[data-land="e"].land-peek .beats { align-self: center; }
+  html.land[data-land="a"] #pendulum, html.land[data-land="e"] #pendulum { max-width: min(600px, calc((100cqh - 300px) * 2.2)); }
+  html.land .play { --pl: clamp(96px, 15cqh, 132px); }
+  html.land[data-land="a"] .top, html.land[data-land="e"] .top { padding-top: 22px; }
   html.land[data-land="c"] .app { grid-template-columns: calc(96px + var(--sl)) minmax(220px, 1fr) auto minmax(0, 1.1fr); }
   html.land[data-land="d"] .tab, html.land[data-land="f"] .tab, html.land[data-land="h"] .tab { font-size: 16px; min-height: 56px; }
   html.land[data-land="b"] .tab, html.land[data-land="g"] .tab { font-size: 16px; min-height: 52px; padding: 0 18px; }

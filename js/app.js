@@ -109,6 +109,12 @@
       if (typeof bandChanged === 'function') bandChanged();
     }, 250);
   }
+  // v1.9.2: 창을 닫거나 새로 고칠 때 아직 안 쓴 설정을 바로 저장
+  window.addEventListener('pagehide', function () {
+    if (!saveTimer) return;
+    clearTimeout(saveTimer); saveTimer = null;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* 무시 */ }
+  });
 
   function clampBpm(v) {
     v = Math.round(Number(v));
@@ -193,6 +199,12 @@
     // 앱(안드로이드 · 아이폰): 맨 위 시계 · 배터리 글자색을 테마 밝기에 맞춤 (어두운 테마 → 흰 글자)
     try { if (PLUG.SystemBars) PLUG.SystemBars.setStyle({ style: resolvedMode() === 'dark' ? 'DARK' : 'LIGHT' }); } catch (e) { /* 무시 */ }
   }
+  // v1.9.2: 손가락 두 개로 화면이 확대 · 축소되지 않게 (사파리 · 홈 화면 앱)
+  (function () {
+    const stop = function (e) { e.preventDefault(); };
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, stop, { passive: false }); });
+    document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  })();
   applyTheme();
   if (darkMQ) {
     const onMQ = function () { if (S.appearance === 'auto') { applyTheme(); if (typeof renderSkins === 'function') renderSkins(); } };
@@ -2709,8 +2721,10 @@
   });
 
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
-  const APP_VERSION = '1.9.1';
+  const APP_VERSION = '1.9.2';
   const CHANGELOG = [
+    ['1.9.2', '2026-12-13', [RHT('손가락으로 두 번 누르거나 벌려도 화면이 커졌다 작아졌다 하지 않게 했어요.'),
+      RHT('가로 화면 A의 크기를 다시 맞췄어요. 패드에서는 다이얼이 더 크게, 폰에서는 아래 빈 띠 없이 꽉 차게 보여요.')]],
     ['1.9.1', '2026-12-11', [RHT('가로 화면이 생겼어요. 폰 · 패드를 가로로 돌리면 화면을 넓게 써요. 설정 → 가로 화면에서 여덟 가지(A~H) 중에 고를 수 있어요. 기본은 A예요.'),
       RHT('가로 화면에서는 설정 창이 오른쪽에서 열려요.')]],
     ['1.9.0', '2026-12-04', [RHT('영어 화면이 생겼어요. 설정 → 언어에서 한국어 · English를 골라요.'),
