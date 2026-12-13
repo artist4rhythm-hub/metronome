@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v1.9.3 (2026-12-13): 가로 화면 상태 줄 / v1.9.2 (2026-12-13): 확대 · 축소 막기, 가로 A 크기 조정 / v1.9.1 (2026-12-11): 가로 화면 A~H / v1.9.0 (2026-12-04): 영어 화면 · 무음 마디 연습 · 설정 링크 · 글꼴 내장 / v1.8.2 (2026-12-03): 관제탑 접속 통계를 ☰ 화면 설정 서랍 맨 아래 «관리자» 칸으로 옮김(관제탑 주인에게만), 떠 있는 단추 숨김(data-menu) -->
+<!-- v1.10.0 (2026-12-13): 새 홈 화면(패널) · 연습 통계 · 합주 방 만들기 무료 / v1.9.3 (2026-12-13): 가로 화면 상태 줄 / v1.9.2 (2026-12-13): 확대 · 축소 막기, 가로 A 크기 조정 / v1.9.1 (2026-12-11): 가로 화면 A~H / v1.9.0 (2026-12-04): 영어 화면 · 무음 마디 연습 · 설정 링크 · 글꼴 내장 / v1.8.2 (2026-12-03): 관제탑 접속 통계를 ☰ 화면 설정 서랍 맨 아래 «관리자» 칸으로 옮김(관제탑 주인에게만), 떠 있는 단추 숨김(data-menu) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -65,6 +65,10 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
         <span class="bpm-unit"><span id="unitNote">♩</span> = BPM</span>
         <span class="tempo-name" id="tempoName">Andante · 걷는 빠르기</span>
       </button>
+      <div class="pnl-steps">
+        <button class="pnl-step" id="pPlus" type="button" aria-label="빠르기 1 올리기, 길게 누르면 계속">+</button>
+        <button class="pnl-step" id="pMinus" type="button" aria-label="빠르기 1 낮추기, 길게 누르면 계속">−</button>
+      </div>
     </div>
 
     <div class="pendulum" id="pendulum" aria-hidden="true">
@@ -172,6 +176,12 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
       <button class="chip" id="chipSound" type="button">소리 · 클릭</button>
     </div>
 
+    <!-- v2.0: 이번 주 연습 (누르면 기록 화면) -->
+    <button class="week-card" id="weekCard" type="button">
+      <span class="wk-text"><span class="wk-label">이번 주 연습</span><span class="wk-val" id="wkVal">0분</span></span>
+      <span class="wk-bars" id="wkBars" aria-hidden="true"></span>
+    </button>
+
     <button class="play" id="play" type="button" aria-label="재생">
       <svg class="ic-play" width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 5 L23 14 L9 23 Z" fill="currentColor"></path></svg>
       <svg class="ic-stop" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="5" y="5" width="16" height="16" rx="3" fill="currentColor"></rect></svg>
@@ -238,26 +248,33 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
   </section>
 
   <!-- 연습 기록 -->
-  <section class="view" id="viewLog" hidden aria-labelledby="logTitle">
-    <div class="view-head"><h1 id="logTitle">연습 기록</h1></div>
-    <p class="view-sub">메트로놈과 곡 지도가 돌아간 시간이 저절로 쌓여요. 기록은 이 기기에 저장돼요.</p>
-    <div class="stats" id="logStats"></div>
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="seg" role="group" aria-label="그래프 종류">
-          <button type="button" data-logmode="day" aria-pressed="true">하루별</button>
-          <button type="button" data-logmode="sum" aria-pressed="false">누적</button>
-        </div>
-        <div class="seg" role="group" aria-label="기간">
-          <button type="button" data-logrange="14" aria-pressed="true">2주</button>
-          <button type="button" data-logrange="30" aria-pressed="false">30일</button>
-          <button type="button" data-logrange="90" aria-pressed="false">90일</button>
-        </div>
+  <section class="view stats-view" id="viewLog" hidden aria-labelledby="logTitle">
+    <div class="view-head st-head">
+      <h1 id="logTitle">연습 통계</h1>
+      <div class="seg" role="group" aria-label="기간">
+        <button type="button" data-strange="week" aria-pressed="true">이번 주</button>
+        <button type="button" data-strange="30" aria-pressed="false">30일</button>
+        <button type="button" data-strange="all" aria-pressed="false">전체 <span class="pro-tag">PRO</span></button>
       </div>
-      <p class="chart-title" id="logChartTitle"></p>
-      <div class="chart" id="logChart"></div>
-      <p class="chart-note" id="logNote" aria-live="polite"></p>
     </div>
+    <section class="st-hero">
+      <div class="st-hero-label" id="stHeroLabel">이번 주 연습 시간</div>
+      <div class="st-hero-row"><span class="st-hero-val" id="stHeroVal">0:00</span><span class="st-hero-diff" id="stHeroDiff"></span></div>
+      <div class="st-bars" id="stBars"></div>
+      <div class="st-ticks" id="stTicks" aria-hidden="true"></div>
+      <p class="st-note" id="logNote" aria-live="polite"></p>
+    </section>
+    <div class="st-tiles" id="logStats"></div>
+    <section class="st-card">
+      <h2>많이 연습한 템포</h2>
+      <div id="stTempos"></div>
+    </section>
+    <section class="st-card">
+      <h2>연습 스타일</h2>
+      <div class="st-stack" id="stStack" aria-hidden="true"></div>
+      <div class="st-legend" id="stLegend"></div>
+    </section>
+    <p class="view-sub st-sub">메트로놈 · 곡 지도 · 합주가 돌아간 시간이 저절로 쌓여요. 기록은 이 기기에 저장돼요.</p>
     <details class="more log-table">
       <summary>날짜별 표로 보기</summary>
       <table><thead><tr><th scope="col">날짜</th><th scope="col">연습 시간</th><th scope="col">가장 빠른 템포</th></tr></thead><tbody id="logRows"></tbody></table>
@@ -357,7 +374,7 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
       </div>
       <p class="bj-net" id="bandNet" aria-live="polite"></p>
       <div class="or" aria-hidden="true"><span>내가 리더라면</span></div>
-      <button class="bj-ghost band-create" id="bandCreate" type="button">합주 방 만들기 <span class="pro-tag">PRO</span></button>
+      <button class="bj-ghost band-create" id="bandCreate" type="button">합주 방 만들기</button>
       <div class="bj-me" id="bandMe">
         <span class="bj-me-t" id="bandMeText">내 이름 <b id="bandMeName"></b></span>
         <button type="button" class="link-btn" id="bandMeEdit">바꾸기</button>
@@ -579,7 +596,7 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
 
   <button type="button" class="about-card" id="aboutCard">
     <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2 L3.5 18 H16.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M10 13 L14 5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"></path></svg></span>
-    <span class="ac-text"><span class="ac-name">리듬 하우스 메트로놈</span><span class="ac-ver">버전 <b id="aboutVer">1.9.3</b></span><span class="ac-upd" id="aboutUpd" hidden></span></span>
+    <span class="ac-text"><span class="ac-name">리듬 하우스 메트로놈</span><span class="ac-ver">버전 <b id="aboutVer">1.10.0</b></span><span class="ac-upd" id="aboutUpd" hidden></span></span>
     <span class="ac-link">업데이트 내역 ›</span>
   </button>
 
@@ -595,6 +612,14 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
   <h3>박 보기</h3>
   <div class="view-grid" id="viewGrid" role="radiogroup" aria-label="박 보기"></div>
   <p class="hint" id="viewHint">PRO 보기는 시범 기간 동안 모두 열려 있어요. 타이밍 코치는 화면을 박에 맞춰 누르거나 마이크로 연주를 들어서 재요.</p>
+
+  <!-- v2.0: 홈 화면 모양 -->
+  <h3>홈 화면 모양</h3>
+  <div class="seg wide" role="group" aria-label="홈 화면 모양">
+    <button type="button" data-look="panel" aria-pressed="true">패널</button>
+    <button type="button" data-look="dial" aria-pressed="false">다이얼</button>
+  </div>
+  <p class="hint">세로 화면의 기본 화면 모양이에요. 가로 화면은 아래 '가로 화면'에서 골라요.</p>
 
   <!-- v1.9.1: 가로 화면 구성 -->
   <h3>가로 화면</h3>
@@ -629,7 +654,7 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
   <p class="hint">블루투스 이어폰은 소리가 늦게 나옵니다. 깜빡임이 소리보다 빠르면 오른쪽으로 옮기세요.</p>
 
   <div class="hc-only"><h3>관리자</h3><button type="button" class="hc-mbtn" data-hc-menu>접속 통계 (관제탑)</button></div>
-  <p class="about-line">리듬 하우스 메트로놈 <span id="appVer">1.9.3</span> · <a href="privacy.html">개인정보처리방침</a></p>
+  <p class="about-line">리듬 하우스 메트로놈 <span id="appVer">1.10.0</span> · <a href="privacy.html">개인정보처리방침</a></p>
 </section>
 
 <!-- v1.7.0: 업데이트 소식 · 내역 -->

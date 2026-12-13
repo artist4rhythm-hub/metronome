@@ -57,7 +57,8 @@
     practice: { on: false, every: 5, unit: 'min', step: 5, target: 140 },
     gap: { on: false, play: 4, mute: 4 }, // v1.9.0 무음 마디 연습
     timer: 0, pracBig: false, ui: 'basic',
-    land: 'a' // v1.9.1 가로 화면 구성 (a~h)
+    land: 'a', // v1.9.1 가로 화면 구성 (a~h)
+    look: 'panel' // v2.0 세로 홈 화면 모양: panel(새 패널) · dial(예전 다이얼)
   };
   const ROLES = ['accent', 'beat', 'sub', 'poly'];
 
@@ -73,6 +74,7 @@
         s = Object.assign(s, v);
         s.poly = Object.assign({ on: false, n: 3 }, v.poly || {});
         if (!/^[a-h]$/.test(String(v.land || ''))) s.land = 'a';
+        if (s.look !== 'panel' && s.look !== 'dial') s.look = 'panel';
         // 예전 버전 설정 옮기기
         const base = JSON.parse(JSON.stringify(DEFAULTS.voices));
         if (!v.voices && v.sound) ROLES.forEach(function (r) { base[r].sound = v.sound; });
@@ -188,6 +190,15 @@
     if (host === 'light' || host === 'dark') return host;
     return darkMQ && darkMQ.matches ? 'dark' : 'light';
   }
+  // v2.0: 세로 화면 · 기본 화면 · '패널' 모양일 때 홈 위쪽이 진한 색 패널
+  function lookPanel() {
+    const r = document.documentElement;
+    return r.classList.contains('look-panel') && !r.classList.contains('land') && !r.classList.contains('land-other');
+  }
+  function applyLook() {
+    document.documentElement.classList.toggle('look-panel', S.look === 'panel' && S.ui !== 'simple');
+    document.querySelectorAll('[data-look]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.look === S.look)); });
+  }
   function applyTheme() {
     if (!SKINS.some(function (k) { return k[0] === S.skin; })) S.skin = 'forest';
     const r = document.documentElement;
@@ -197,7 +208,9 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', getComputedStyle(r).getPropertyValue('--bg').trim() || '#F6F7F4');
     // 앱(안드로이드 · 아이폰): 맨 위 시계 · 배터리 글자색을 테마 밝기에 맞춤 (어두운 테마 → 흰 글자)
-    try { if (PLUG.SystemBars) PLUG.SystemBars.setStyle({ style: resolvedMode() === 'dark' ? 'DARK' : 'LIGHT' }); } catch (e) { /* 무시 */ }
+    const pnl = lookPanel();
+    if (meta && pnl) meta.setAttribute('content', getComputedStyle(r).getPropertyValue('--pnl').trim() || '#123B2A');
+    try { if (PLUG.SystemBars) PLUG.SystemBars.setStyle({ style: (pnl || resolvedMode() === 'dark') ? 'DARK' : 'LIGHT' }); } catch (e) { /* 무시 */ }
   }
   // v1.9.2: 손가락 두 개로 화면이 확대 · 축소되지 않게 (사파리 · 홈 화면 앱)
   (function () {
@@ -205,6 +218,7 @@
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, stop, { passive: false }); });
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   })();
+  applyLook();
   applyTheme();
   if (darkMQ) {
     const onMQ = function () { if (S.appearance === 'auto') { applyTheme(); if (typeof renderSkins === 'function') renderSkins(); } };
@@ -308,7 +322,8 @@
     const dial = $('dial');
     let drag = null;
     dial.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('#bpmBtn')) return;
+      if (e.target.closest('#bpmBtn') || e.target.closest('.pnl-steps')) return;
+      if (lookPanel()) return; // 패널 모양: 돌리는 다이얼이 없음 (숫자를 위아래로 밀어 조절)
       const r = dial.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       drag = { cx: cx, cy: cy, rmin: r.width * 0.16, last: Math.atan2(e.clientY - cy, e.clientX - cx), acc: 0, base: S.bpm };
@@ -365,6 +380,8 @@
   }
   hold($('minus'), -1);
   hold($('plus'), 1);
+  hold($('pMinus'), -1);
+  hold($('pPlus'), 1);
 
   /* ---------- 탭 템포 (F2) ---------- */
   let taps = [];
@@ -1124,8 +1141,14 @@
     day.s = Math.round((day.s + dt) * 10) / 10;
     const bpm = engine.program ? 0 : S.bpm;
     if (bpm > day.max) day.max = bpm;
+    // v2.0: 템포별 · 연습 방식별 시간 (통계용)
+    if (bpm) { day.b = day.b || {}; day.b[bpm] = Math.round(((day.b[bpm] || 0) + dt) * 10) / 10; }
+    const mode = inBand() ? 'band' : engine.program ? 'song' : S.practice.on ? 'auto' : S.gap.on ? 'gap' : 'basic';
+    day.m = day.m || {};
+    day.m[mode] = Math.round(((day.m[mode] || 0) + dt) * 10) / 10;
     try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); } catch (e) { /* 무시 */ }
     if (view === 'log') renderLog();
+    renderWeek();
   }
   function logStart() {
     logLast = engine.ctx ? engine.ctx.currentTime : null;
@@ -1139,8 +1162,9 @@
     logTimer = null;
   }
 
-  /* ---------- 기록 화면: 숫자 타일 + 하루별 막대 / 누적 선 그래프 ---------- */
-  let logMode = 'day', logRange = 14;
+  /* ---------- v2.0 연습 통계: 기간(이번 주 · 30일 · 전체) · 막대 · 많이 쓴 템포 · 연습 스타일 ----------
+     기록은 계속 쌓임. 무료는 최근 30일까지 보이고, 전체 기간은 프로 (시범 기간에는 모두 열림). */
+  let stRange = 'week';
   function fmtDur(sec, short) {
     if (sec > 0 && sec < 60) return RHT('1분 미만');
     const m = Math.round(sec / 60);
@@ -1148,12 +1172,28 @@
     const h = Math.floor(m / 60), r = m % 60;
     return h + RHT('시간') + (r && !short ? ' ' + r + RHT('분') : '');
   }
+  function fmtClock(sec) { const m = Math.round(sec / 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); }
+  function noon(d) { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; }
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function weekStart(d) { const x = noon(d); const wd = (x.getDay() + 6) % 7; return addDays(x, -wd); } // 월요일
+  function daySec(d) { const x = LOG.days[dayKey(d)]; return x ? x.s || 0 : 0; }
+  const WD = function () { return window.RHLANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['월', '화', '수', '목', '금', '토', '일']; };
+  function mdText(d) { return window.RHLANG === 'en' ? (d.getMonth() + 1) + '/' + d.getDate() : (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  // 기간 안의 날짜 키 목록
+  function rangeKeys(range) {
+    const today = noon(new Date());
+    const keys = [];
+    if (range === 'week') { const s0 = weekStart(today); for (let i = 0; i < 7; i++) { const d = addDays(s0, i); if (d <= today) keys.push(dayKey(d)); } }
+    else if (range === '30') { for (let i = 29; i >= 0; i--) keys.push(dayKey(addDays(today, -i))); }
+    else keys.push.apply(keys, Object.keys(LOG.days));
+    return keys;
+  }
   function buildLog() {
-    document.querySelectorAll('[data-logmode]').forEach(function (b) {
-      b.addEventListener('click', function () { logMode = b.dataset.logmode; renderLog(); });
-    });
-    document.querySelectorAll('[data-logrange]').forEach(function (b) {
-      b.addEventListener('click', function () { logRange = Number(b.dataset.logrange); renderLog(); });
+    document.querySelectorAll('[data-strange]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.dataset.strange === 'all' && !PRO_OPEN) { toast(RHT('전체 기간 기록은 프로에서 볼 수 있어요')); return; }
+        stRange = b.dataset.strange; renderLog();
+      });
     });
     $('logClear').addEventListener('click', function () { $('logConfirm').hidden = false; $('logClear').hidden = true; $('logCancel').focus(); });
     $('logCancel').addEventListener('click', function () { $('logConfirm').hidden = true; $('logClear').hidden = false; $('logClear').focus(); });
@@ -1161,140 +1201,155 @@
       LOG = { days: {} };
       try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); } catch (e) { /* 무시 */ }
       $('logConfirm').hidden = true; $('logClear').hidden = false;
-      renderLog();
+      renderLog(); renderWeek();
       toast(RHT('연습 기록을 지웠어요'));
+    });
+    $('weekCard').addEventListener('click', function () { setView('log'); });
+  }
+  // 홈 화면 '이번 주 연습' 카드
+  function renderWeek() {
+    const box = $('wkBars');
+    if (!box) return;
+    const today = noon(new Date()), s0 = weekStart(today);
+    let tot = 0, mx = 1;
+    const v = [];
+    for (let i = 0; i < 7; i++) { const d = addDays(s0, i); const x = d <= today ? daySec(d) : -1; v.push(x); if (x > 0) { tot += x; mx = Math.max(mx, x); } }
+    $('wkVal').textContent = tot ? fmtDur(tot) : RHT('아직 없어요');
+    const k = v.join(',');
+    if (box.getAttribute('data-k') === k) return;
+    box.setAttribute('data-k', k);
+    box.innerHTML = '';
+    v.forEach(function (x, i) {
+      const b = document.createElement('i');
+      const isToday = dayKey(addDays(s0, i)) === dayKey(today);
+      b.className = x < 0 ? 'fut' : isToday ? 'today' : '';
+      b.style.height = (x > 0 ? Math.max(12, Math.round(x / mx * 100)) : 10) + '%';
+      box.appendChild(b);
     });
   }
   function renderLog() {
     const days = LOG.days;
-    const today = new Date(); today.setHours(12, 0, 0, 0);
-    const back = function (i) { const d = new Date(today); d.setDate(d.getDate() - i); return d; };
-    const sec = function (d) { const x = days[dayKey(d)]; return x ? x.s : 0; };
-    let week = 0;
-    for (let i = 0; i < 7; i++) week += sec(back(i));
-    let total = 0;
-    Object.keys(days).forEach(function (k) { total += days[k].s || 0; });
+    const today = noon(new Date());
+    document.querySelectorAll('[data-strange]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.strange === stRange)); });
+    const keys = rangeKeys(stRange);
+    const sumOf = function (ks) { let t = 0; ks.forEach(function (k) { t += (days[k] && days[k].s) || 0; }); return t; };
+    const total = sumOf(keys);
+    // 1) 큰 카드: 기간 합계 + 지난 기간과 비교 + 막대
+    const label = { week: RHT('이번 주 연습 시간'), '30': RHT('최근 30일 연습 시간'), all: RHT('전체 연습 시간') }[stRange];
+    $('stHeroLabel').textContent = label;
+    $('stHeroVal').textContent = fmtClock(total);
+    let diff = '';
+    if (stRange === 'week') {
+      const s0 = weekStart(today); const ks = [];
+      for (let i = 7; i >= 1; i--) ks.push(dayKey(addDays(s0, -i)));
+      const prev = sumOf(ks), dm = Math.round((total - prev) / 60);
+      if (total || prev) diff = RHT('지난주보다 ') + (dm >= 0 ? '+' : '−') + fmtDur(Math.abs(dm) * 60 || 0);
+      if (dm === 0 && (total || prev)) diff = RHT('지난주와 같아요');
+    } else if (stRange === '30') {
+      const ks = []; for (let i = 59; i >= 30; i--) ks.push(dayKey(addDays(today, -i)));
+      const prev = sumOf(ks), dm = Math.round((total - prev) / 60);
+      if (prev) diff = RHT('그 전 30일보다 ') + (dm >= 0 ? '+' : '−') + fmtDur(Math.abs(dm) * 60);
+    } else {
+      const n = Object.keys(days).filter(function (k) { return days[k].s >= 60; }).length;
+      if (n) diff = RHT('연습한 날 ') + n + RHT('일');
+    }
+    $('stHeroDiff').textContent = diff;
+    // 막대 자료
+    let bars = [];
+    if (stRange === 'week') {
+      const s0 = weekStart(today), wd = WD();
+      for (let i = 0; i < 7; i++) { const d = addDays(s0, i); bars.push({ v: d <= today ? daySec(d) : -1, t: wd[i], tip: mdText(d), today: dayKey(d) === dayKey(today) }); }
+    } else if (stRange === '30') {
+      for (let i = 29; i >= 0; i--) { const d = addDays(today, -i); bars.push({ v: daySec(d), t: i % 7 === 0 ? (d.getMonth() + 1) + '/' + d.getDate() : '', tip: mdText(d), today: i === 0 }); }
+    } else {
+      // 달마다 (기록 시작한 달부터, 최근 12달)
+      const first = Object.keys(days).sort()[0];
+      const start = first ? new Date(Number(first.slice(0, 4)), Number(first.slice(5, 7)) - 1, 1) : new Date(today.getFullYear(), today.getMonth(), 1);
+      const ms = [];
+      for (let y = start.getFullYear(), m = start.getMonth(); y < today.getFullYear() || (y === today.getFullYear() && m <= today.getMonth()); m++) { if (m > 11) { m = 0; y++; if (y > today.getFullYear() || (y === today.getFullYear() && m > today.getMonth())) break; } ms.push([y, m]); }
+      ms.slice(-12).forEach(function (ym, i, arr) {
+        const pre = ym[0] + '-' + String(ym[1] + 1).padStart(2, '0');
+        let t = 0; Object.keys(days).forEach(function (k) { if (k.slice(0, 7) === pre) t += days[k].s || 0; });
+        bars.push({ v: t, t: window.RHLANG === 'en' ? String(ym[1] + 1) : (ym[1] + 1) + '월', tip: window.RHLANG === 'en' ? (ym[1] + 1) + '/' + ym[0] : ym[0] + '년 ' + (ym[1] + 1) + '월', today: i === arr.length - 1 });
+      });
+    }
+    const mx = Math.max(1, Math.max.apply(null, bars.map(function (b) { return b.v; })));
+    const bx = $('stBars'), tx = $('stTicks');
+    bx.innerHTML = ''; tx.innerHTML = '';
+    bx.style.setProperty('--n', bars.length); tx.style.setProperty('--n', bars.length);
+    const note = $('logNote');
+    bars.forEach(function (b) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'st-bar' + (b.v < 0 ? ' fut' : b.today ? ' today' : '');
+      el.style.height = (b.v > 0 ? Math.max(6, Math.round(b.v / mx * 100)) : 5) + '%';
+      el.setAttribute('aria-label', b.tip + ' · ' + (b.v > 0 ? fmtDur(b.v) : RHT('연습 안 함')));
+      el.disabled = b.v < 0;
+      el.addEventListener('click', function () {
+        bx.querySelectorAll('.sel').forEach(function (z) { z.classList.remove('sel'); });
+        el.classList.add('sel');
+        note.textContent = b.tip + ' · ' + (b.v > 0 ? fmtDur(b.v) : RHT('연습 안 함'));
+      });
+      bx.appendChild(el);
+      const t = document.createElement('span'); t.textContent = b.t; tx.appendChild(t);
+    });
+    note.textContent = total ? RHT('막대를 누르면 그날 연습 시간이 보여요') : RHT('아직 기록이 없어요. 메트로놈을 켜면 여기부터 쌓여요.');
+
+    // 2) 숫자 타일: 자주 쓴 BPM · 연속 연습 · 연습한 날
+    const bmap = {}, mmap = {};
+    keys.forEach(function (k) {
+      const d = days[k]; if (!d) return;
+      if (d.b) Object.keys(d.b).forEach(function (x) { bmap[x] = (bmap[x] || 0) + d.b[x]; });
+      else if (d.max && d.s) bmap[d.max] = (bmap[d.max] || 0) + d.s; // 예전 기록: 그날 가장 빠른 템포로
+      if (d.m) Object.keys(d.m).forEach(function (x) { mmap[x] = (mmap[x] || 0) + d.m[x]; });
+      else if (d.s) mmap.basic = (mmap.basic || 0) + d.s;
+    });
+    const tempos = Object.keys(bmap).map(function (x) { return [Number(x), bmap[x]]; }).sort(function (a, b) { return b[1] - a[1]; });
     let streak = 0;
-    for (let i = sec(back(0)) >= 60 ? 0 : 1; i < 3650; i++) { if (sec(back(i)) >= 60) streak++; else break; }
-    const tiles = [[RHT('오늘'), fmtDur(sec(back(0)))], [RHT('최근 7일'), fmtDur(week)], [RHT('전체 누적'), fmtDur(total)], [RHT('연속 연습'), streak + RHT('일')]];
+    for (let i = daySec(today) >= 60 ? 0 : 1; i < 3650; i++) { if (daySec(addDays(today, -i)) >= 60) streak++; else break; }
+    const active = keys.filter(function (k) { return days[k] && days[k].s >= 60; }).length;
+    const tiles = [[RHT('자주 쓴 BPM'), tempos.length ? String(tempos[0][0]) : '—', ''], [RHT('연속 연습'), String(streak), RHT('일')], [RHT('연습한 날'), String(active), RHT('일')]];
     const st = $('logStats');
     st.innerHTML = '';
-    tiles.forEach(function (t, i) {
-      const d = document.createElement('div');
-      d.className = 'stat' + (i === 2 ? ' hero' : '');
+    tiles.forEach(function (t) {
+      const d = document.createElement('div'); d.className = 'stat';
       const a = document.createElement('span'); a.className = 'stat-label'; a.textContent = t[0];
       const b = document.createElement('span'); b.className = 'stat-val'; b.textContent = t[1];
+      if (t[2]) { const u = document.createElement('small'); u.textContent = t[2]; b.appendChild(u); }
       d.appendChild(a); d.appendChild(b); st.appendChild(d);
     });
-    document.querySelectorAll('[data-logmode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.logmode === logMode)); });
-    document.querySelectorAll('[data-logrange]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.logrange) === logRange)); });
 
-    // 그래프 자료: 기간 안의 날짜마다 분
-    const N = logRange;
-    const pts = [];
-    let before = 0;
-    Object.keys(days).forEach(function (k) { if (k < dayKey(back(N - 1))) before += days[k].s || 0; });
-    let run = before;
-    for (let i = N - 1; i >= 0; i--) {
-      const d = back(i);
-      const v = sec(d);
-      run += v;
-      pts.push({ d: d, min: v / 60, cum: run / 60 });
-    }
-    const val = function (p) { return logMode === 'day' ? p.min : p.cum; };
-    const maxV = Math.max.apply(null, pts.map(val));
-    const hourScale = maxV >= 120;
-    const unitDiv = hourScale ? 60 : 1;
-    const niceMax = (function () {
-      const m = Math.max(maxV / unitDiv, hourScale ? 1 : 10);
-      const step = Math.pow(10, Math.floor(Math.log10(m)));
-      const n = [1, 2, 2.5, 5, 10].find(function (x) { return x * step >= m; }) * step;
-      return n * unitDiv;
-    })();
-    $('logChartTitle').textContent = (logMode === 'day' ? RHT('하루 연습 시간') : RHT('누적 연습 시간')) + ' (' + (hourScale ? RHT('시간') : RHT('분')).trim() + ')';
-
-    const NS = 'http://www.w3.org/2000/svg';
-    const W = 340, H = 190, L = 34, R = 8, T = 10, B = 26;
-    const pw = W - L - R, ph = H - T - B;
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    svg.setAttribute('class', 'log-svg');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', $('logChartTitle').textContent + RHT(', 최근 ') + N + RHT('일'));
-    const mk = function (name, attrs, text) {
-      const e = document.createElementNS(NS, name);
-      for (const k in attrs) e.setAttribute(k, attrs[k]);
-      if (text != null) e.textContent = text;
-      svg.appendChild(e);
-      return e;
-    };
-    const Y = function (v) { return T + ph - (v / niceMax) * ph; };
-    for (let i = 0; i <= 4; i++) {
-      const v = niceMax * i / 4;
-      mk('line', { x1: L, x2: W - R, y1: Y(v), y2: Y(v), class: i === 0 ? 'axis' : 'grid' });
-      const lab = v / unitDiv;
-      mk('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end', class: 'tick' }, Number.isInteger(lab) ? lab : lab.toFixed(1));
-    }
-    const slot = pw / N;
-    const X = function (i) { return L + slot * i + slot / 2; };
-    const labelEvery = N <= 14 ? 2 : N <= 30 ? 7 : 15;
-    pts.forEach(function (p, i) {
-      if ((N - 1 - i) % labelEvery === 0) {
-        mk('text', { x: X(i), y: H - 8, 'text-anchor': 'middle', class: 'tick' }, (p.d.getMonth() + 1) + '/' + p.d.getDate());
-      }
+    // 3) 많이 연습한 템포 (상위 3)
+    const tb = $('stTempos');
+    tb.innerHTML = '';
+    if (!tempos.length) { const p = document.createElement('p'); p.className = 'st-empty'; p.textContent = RHT('연습하면 자주 쓴 템포가 여기 보여요'); tb.appendChild(p); }
+    const tmax = tempos.length ? tempos[0][1] : 1;
+    tempos.slice(0, 3).forEach(function (t, i) {
+      const row = document.createElement('div'); row.className = 'st-trow';
+      const n = document.createElement('b'); n.textContent = t[0];
+      const bar = document.createElement('span'); bar.className = 'st-tbar'; const fill = document.createElement('i'); fill.style.width = Math.max(6, Math.round(t[1] / tmax * 100)) + '%'; if (i === 0) fill.className = 'top'; bar.appendChild(fill);
+      const tm = document.createElement('span'); tm.className = 'st-tt'; tm.textContent = fmtClock(t[1]);
+      row.appendChild(n); row.appendChild(bar); row.appendChild(tm); tb.appendChild(row);
     });
-    const note = $('logNote');
-    const tell = function (p) {
-      note.textContent = (p.d.getMonth() + 1) + RHT('월 ') + p.d.getDate() + RHT('일 · ') +
-        (logMode === 'day' ? fmtDur(p.min * 60) : RHT('그날까지 누적 ') + fmtDur(p.cum * 60) + RHT(' (그날 ') + fmtDur(p.min * 60) + ')');
-    };
-    let hl = null;
-    if (logMode === 'day') {
-      const bw = Math.max(2, Math.min(18, slot - 2));
-      pts.forEach(function (p, i) {
-        const h = Math.max(0, Y(0) - Y(p.min));
-        if (h > 0) {
-          const x = X(i) - bw / 2, y = Y(p.min), r = Math.min(4, bw / 2, h);
-          // 위쪽만 둥근 막대
-          mk('path', { d: 'M ' + x + ' ' + Y(0) + ' V ' + (y + r) + ' Q ' + x + ' ' + y + ' ' + (x + r) + ' ' + y + ' H ' + (x + bw - r) + ' Q ' + (x + bw) + ' ' + y + ' ' + (x + bw) + ' ' + (y + r) + ' V ' + Y(0) + ' Z', class: 'bar' + (i === N - 1 ? ' today' : ''), 'data-i': i });
-        }
-      });
-    } else {
-      let d = '', area = '';
-      pts.forEach(function (p, i) {
-        d += (i ? ' L ' : 'M ') + X(i).toFixed(1) + ' ' + Y(p.cum).toFixed(1);
-      });
-      area = d + ' L ' + X(N - 1).toFixed(1) + ' ' + Y(0) + ' L ' + X(0).toFixed(1) + ' ' + Y(0) + ' Z';
-      mk('path', { d: area, class: 'area' });
-      mk('path', { d: d, class: 'line' });
-      const last = pts[N - 1];
-      mk('circle', { cx: X(N - 1), cy: Y(last.cum), r: 4.5, class: 'dot-end' });
-    }
-    // 눌러서 값 보기 (막대보다 넓은 칸)
-    hl = mk('line', { x1: 0, x2: 0, y1: T, y2: T + ph, class: 'cross', visibility: 'hidden' });
-    pts.forEach(function (p, i) {
-      const hit = mk('rect', { x: L + slot * i, y: T, width: slot, height: ph, class: 'hit', tabindex: i === N - 1 ? '0' : '-1' });
-      const on = function () {
-        tell(p);
-        hl.setAttribute('x1', X(i)); hl.setAttribute('x2', X(i)); hl.setAttribute('visibility', 'visible');
-      };
-      hit.addEventListener('pointerenter', on);
-      hit.addEventListener('click', on);
-      hit.addEventListener('focus', on);
-      hit.addEventListener('keydown', function (e) {
-        const j = e.key === 'ArrowLeft' ? i - 1 : e.key === 'ArrowRight' ? i + 1 : -1;
-        if (j >= 0 && j < N) { e.preventDefault(); svg.querySelectorAll('.hit')[j].focus(); }
-      });
-    });
-    const box = $('logChart');
-    box.innerHTML = '';
-    box.appendChild(svg);
-    tell(pts[N - 1]);
-    if (!total) note.textContent = RHT('아직 기록이 없어요. 메트로놈을 켜면 여기부터 쌓여요.');
 
+    // 4) 연습 스타일 (방식별 비율)
+    const MODES = [['basic', RHT('기본 연습')], ['auto', RHT('자동 템포 올리기')], ['gap', RHT('무음 마디')], ['song', RHT('곡 지도')], ['band', RHT('합주')]];
+    const mt = MODES.reduce(function (a, m) { return a + (mmap[m[0]] || 0); }, 0);
+    const stack = $('stStack'), leg = $('stLegend');
+    stack.innerHTML = ''; leg.innerHTML = '';
+    MODES.forEach(function (m) {
+      const v = mmap[m[0]] || 0;
+      if (!mt || !v) return;
+      const pct = Math.round(v / mt * 100);
+      const seg = document.createElement('span'); seg.className = 'm-' + m[0]; seg.style.width = (v / mt * 100) + '%'; stack.appendChild(seg);
+      const l = document.createElement('span'); l.className = 'm-' + m[0]; l.textContent = m[1] + ' ' + pct + '%'; leg.appendChild(l);
+    });
+    if (!mt) { const p = document.createElement('p'); p.className = 'st-empty'; p.textContent = RHT('연습하면 어떤 방식으로 연습했는지 보여요'); leg.appendChild(p); }
+
+    // 5) 날짜별 표
     const rows = $('logRows');
     rows.innerHTML = '';
-    Object.keys(days).sort().reverse().slice(0, 60).forEach(function (k) {
+    keys.slice().filter(function (k) { return days[k]; }).sort().reverse().slice(0, 90).forEach(function (k) {
       const tr = document.createElement('tr');
       [k.slice(5).replace('-', '/'), fmtDur(days[k].s), days[k].max ? days[k].max + ' BPM' : '—'].forEach(function (c) {
         const td = document.createElement('td'); td.textContent = c; tr.appendChild(td);
@@ -1966,7 +2021,6 @@
     $('bandScanBack').addEventListener('click', function () { setBandView('home'); });
     // 리더
     $('bandCreate').addEventListener('click', async function () {
-      if (!PRO_OPEN) { toast(RHT('합주 방 만들기는 프로 기능이에요')); return; }
       const btn = this;
       btn.disabled = true;
       try {
@@ -2015,7 +2069,7 @@
       renderBand();
     });
     // 따라가는 기기: 템포 · 박자 조작은 리더가 해요
-    const lockIds = ['dial', 'bpmBtn', 'sNumBtn', 'minus', 'plus', 'tap', 'chipMeter', 'chipSub', 'beats'];
+    const lockIds = ['dial', 'bpmBtn', 'sNumBtn', 'minus', 'plus', 'pMinus', 'pPlus', 'tap', 'chipMeter', 'chipSub', 'beats'];
     ['pointerdown', 'click', 'keydown', 'wheel'].forEach(function (evName) {
       document.addEventListener(evName, function (e) {
         if (bandRole() !== 'member') return;
@@ -2177,6 +2231,7 @@
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
     document.documentElement.classList.toggle('land-other', name !== 'home');
+    applyTheme();
     if (name === 'home') { renderAll(); scheduleFit(); }
     if (name === 'log') renderLog();
   }
@@ -2547,6 +2602,7 @@
     for (let i = 0; i < kids.length; i++) {
       const el = kids[i];
       if (el.hidden) continue;
+      if (el.id === 'play' && lookPanel()) continue; // 패널 모양: 재생 버튼은 탭 옆 같은 줄
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') continue;
       sum += el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
@@ -2562,7 +2618,7 @@
     const home = $('viewHome');
     if (!home || home.hidden) return;
     if (!document.documentElement.classList.contains('land') && !home.clientHeight) return;
-    if (home.classList.contains('focus')) { home.style.setProperty('--fit', '1'); return; }
+    if (home.classList.contains('focus')) { home.style.setProperty('--fit', '1'); $('app').style.removeProperty('--pnl-h'); return; }
     const root = document.documentElement;
     // v1.9.1 가로 화면: 크기는 CSS가 화면에 맞춰 정함 (세로용 맞춤 계산은 쉼)
     if (root.classList.contains('land')) {
@@ -2574,10 +2630,12 @@
       return;
     }
     root.classList.remove('fit-tight');
-    home.classList.remove('no-view');
+    home.classList.remove('no-view', 'no-week');
     home.style.removeProperty('--vfit');
     // 1) 다이얼 · 박 보기를 같이 늘이고 줄여 봄
     let f = fitVar(home, '--fit', FIT_MIN, FIT_MAX);
+    // v2.0 패널 모양: 자리가 모자라면 '이번 주 연습' 카드부터 접음
+    if (lookPanel() && f < 0.8) { home.classList.add('no-week'); f = fitVar(home, '--fit', FIT_MIN, FIT_MAX); }
     // 2) 많이 줄여야 하면(작은 폰): 다이얼은 0.72배로 지키고, 박 보기만 더 줄여 봄
     const DIAL_KEEP = 0.62;
     if (f < DIAL_KEEP && hasView(home)) {
@@ -2598,7 +2656,18 @@
     }
     home.classList.toggle('scroll', homeNeed(home) > home.clientHeight + 1);
     svgMins();
+    panelSize();
   }
+  // v2.0: 패널 배경 높이 = 화면 맨 위부터 박 줄 아래까지
+  function panelSize() {
+    const app = $('app');
+    if (!lookPanel()) { app.style.removeProperty('--pnl-h'); return; }
+    const b = $('beats').getBoundingClientRect(), a = app.getBoundingClientRect();
+    if (!b.height) return;
+    app.style.setProperty('--pnl-h', Math.round(b.bottom - a.top + 14) + 'px');
+  }
+  try { new ResizeObserver(function () { panelSize(); }).observe($('beats')); } catch (e) { /* 옛 기종 */ }
+  window.addEventListener('resize', function () { setTimeout(panelSize, 60); });
   function hasView(home) {
     return ['pendulum', 'score', 'viz'].some(function (id) { const e = $(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; });
   }
@@ -2707,9 +2776,22 @@
     try { inBand = !!bandRole(); } catch (e) { /* 아직 준비 전 */ }
     $('btnBand').hidden = simple && !inBand;
     if (simple) buildSring();
+    applyLook();
+    applyTheme();
     renderPrac();
     scheduleFit();
   }
+  // v2.0: 홈 화면 모양 (설정)
+  document.querySelectorAll('[data-look]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (S.look === b.dataset.look) return;
+      S.look = b.dataset.look;
+      applyLook();
+      applyTheme();
+      scheduleFit();
+      save();
+    });
+  });
   document.querySelectorAll('[data-ui]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (S.ui === b.dataset.ui) return;
@@ -2721,8 +2803,11 @@
   });
 
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
-  const APP_VERSION = '1.9.3';
+  const APP_VERSION = '1.10.0';
   const CHANGELOG = [
+    ['1.10.0', '2026-12-13', [RHT('새 홈 화면이에요. 위쪽 패널에 큰 숫자와 ＋ · − 버튼, 박 막대가 모였고, 아래에 탭 · 재생 버튼이 나란히 있어요. 예전 다이얼 화면은 설정 → 홈 화면 모양에서 고를 수 있어요.'),
+      RHT('기록 화면이 연습 통계로 바뀌었어요. 이번 주 · 30일 · 전체 연습 시간, 자주 쓴 BPM, 많이 연습한 템포, 연습 스타일(기본 · 자동 템포 · 무음 마디 · 곡 지도 · 합주)을 한눈에 봐요.'),
+      RHT('합주 방 만들기를 누구나 무료로 쓸 수 있어요.')]],
     ['1.9.3', '2026-12-13', [RHT('가로 화면 오른쪽 끝에 시계 · 배터리가 세로로 보여요. 아이폰은 가로로 돌리면 기본 상태바를 숨기기 때문에 앱이 대신 보여 줘요.')]],
     ['1.9.2', '2026-12-13', [RHT('손가락으로 두 번 누르거나 벌려도 화면이 커졌다 작아졌다 하지 않게 했어요.'),
       RHT('가로 화면 A의 크기를 다시 맞췄어요. 패드에서는 다이얼이 더 크게, 폰에서는 아래 빈 띠 없이 꽉 차게 보여요.')]],
@@ -3127,6 +3212,7 @@
     else landPlaying(engine.playing);
     if (was !== on) scheduleFit();
     lsbUpdate();
+    applyTheme();
   }
   // v1.9.3: 가로 화면 상태 줄 — 시스템 상태바가 없을 때(아이폰 가로)만 시계 · 배터리 · 연결 상태를 직접 보여 줌
   var lsbT = 0, lsbBatT = 0;
@@ -3335,6 +3421,7 @@
   buildBpmSheet();
   buildPracticeSheet();
   buildLog();
+  renderWeek();
   buildBand();
   renderPracticeSheet();
   pushEngine();
