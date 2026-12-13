@@ -1679,27 +1679,28 @@ html.land[data-land="c"] .app { grid-template-columns: calc(76px + var(--sl)) mi
   html.land .tempo-name, html.land .bpm-unit { font-size: 15px; }
 }
 
-/* ===== v1.9.3: 가로 화면 상태 줄 — 시계 · 배터리 · 연결 상태 (배경 투명) ===== */
+/* ===== v1.9.3: 가로 화면 상태 표시 — 오른쪽 가장자리에 세로로 (시계 · 배터리 · 연결 상태, 배경 투명) =====
+   아이폰 가로에서는 노치 쪽 여백(safe area)이 비어 있으므로 그 자리에 세로로 쌓아 둠 */
 .lsb-probe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); visibility: hidden; pointer-events: none; }
 .lsb { display: none; }
+html.land.lsb-on { --lsbw: max(40px, var(--sr2, 0px)); }
 html.land.lsb-on .lsb {
-  display: flex; position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: 22px;
-  padding: 0 max(18px, var(--sl, 0px)) 0 max(18px, var(--sr2, 0px));
-  align-items: center; justify-content: space-between; pointer-events: none;
+  display: flex; position: fixed; z-index: 60; top: 0; bottom: 0; right: 0; width: var(--lsbw);
+  padding: 14px 0 max(14px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  flex-direction: column; align-items: center; justify-content: space-between; pointer-events: none;
   background: transparent; color: var(--ink, currentColor);
-  font: 600 12.5px/1 var(--font, system-ui), system-ui, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums;
+  font: 600 12px/1.1 var(--font, system-ui), system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: center;
 }
-html.land.lsb-on .app { padding-top: 22px; }
-.lsb-r { display: inline-flex; align-items: center; gap: 8px; }
-.lsb-net { font-size: 11px; opacity: .75; }
-.lsb-bat { display: inline-flex; align-items: center; gap: 4px; }
-.lsb-pct { font-size: 11.5px; }
-.lsb-cell { position: relative; display: inline-block; width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3.5px; opacity: .9; }
-.lsb-cell::after { content: ''; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; }
-.lsb-cell b { position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; width: 0; max-width: calc(100% - 3px); border-radius: 1.5px; background: currentColor; }
+html.land.lsb-on .app { padding-right: calc(var(--lsbw) + 4px); }
+.lsb-time { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.lsb-time small { font-size: 9.5px; font-weight: 600; opacity: .7; }
+.lsb-r { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.lsb-net { font-size: 9.5px; opacity: .75; writing-mode: vertical-rl; }
+.lsb-bat { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+.lsb-pct { font-size: 10px; }
+.lsb-cell { position: relative; display: block; width: 11px; height: 20px; border: 1.5px solid currentColor; border-radius: 3px; opacity: .9; }
+.lsb-cell::after { content: ''; position: absolute; top: -4px; left: 3px; width: 3px; height: 2px; border-radius: 1px 1px 0 0; background: currentColor; }
+.lsb-cell b { position: absolute; left: 1.5px; right: 1.5px; bottom: 1.5px; height: 0; border-radius: 1.5px; background: currentColor; }
 .lsb-bat.low .lsb-cell b { background: #e5484d; }
 .lsb-chg { font-size: 10px; }
-/* E(재생 중 숨김) · 큰 화면에서도 상태 줄 자리는 그대로 */
-html.land.lsb-on[data-land="a"] .top, html.land.lsb-on[data-land="e"] .top { padding-top: 4px; }
-html.land.lsb-on[data-land="d"] .bpm-num { font-size: min(22vh, 10vw); font-size: min(22cqh, 10cqw); }
-@media (max-height: 340px) { html.land.lsb-on .lsb { height: 16px; font-size: 11px; } html.land.lsb-on .app { padding-top: 16px; } .lsb-cell { width: 18px; height: 9px; } .lsb-cell::after { top: 2px; height: 3px; } }
+@media (max-width: 600px) { html.land.lsb-on { --lsbw: max(30px, var(--sr2, 0px)); } html.land.lsb-on .lsb { font-size: 10.5px; } }

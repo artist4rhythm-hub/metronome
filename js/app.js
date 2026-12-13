@@ -2723,7 +2723,7 @@
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
   const APP_VERSION = '1.9.3';
   const CHANGELOG = [
-    ['1.9.3', '2026-12-13', [RHT('가로 화면 맨 위에 시계 · 배터리가 보여요. 아이폰은 가로로 돌리면 기본 상태바를 숨기기 때문에 앱이 대신 보여 줘요.')]],
+    ['1.9.3', '2026-12-13', [RHT('가로 화면 오른쪽 끝에 시계 · 배터리가 세로로 보여요. 아이폰은 가로로 돌리면 기본 상태바를 숨기기 때문에 앱이 대신 보여 줘요.')]],
     ['1.9.2', '2026-12-13', [RHT('손가락으로 두 번 누르거나 벌려도 화면이 커졌다 작아졌다 하지 않게 했어요.'),
       RHT('가로 화면 A의 크기를 다시 맞췄어요. 패드에서는 다이얼이 더 크게, 폰에서는 아래 빈 띠 없이 꽉 차게 보여요.')]],
     ['1.9.1', '2026-12-11', [RHT('가로 화면이 생겼어요. 폰 · 패드를 가로로 돌리면 화면을 넓게 써요. 설정 → 가로 화면에서 여덟 가지(A~H) 중에 고를 수 있어요. 기본은 A예요.'),
@@ -3134,8 +3134,8 @@
     const d = new Date();
     const el = $('lsbTime'); if (!el) return;
     const hh = d.getHours(), mm = d.getMinutes();
-    el.textContent = (window.RHLANG === 'en' ? (((hh + 11) % 12) + 1) + ':' + String(mm).padStart(2, '0') + (hh < 12 ? ' AM' : ' PM')
-      : (hh < 12 ? '오전 ' : '오후 ') + (((hh + 11) % 12) + 1) + ':' + String(mm).padStart(2, '0'));
+    const ampm = window.RHLANG === 'en' ? (hh < 12 ? 'AM' : 'PM') : (hh < 12 ? '오전' : '오후');
+    el.innerHTML = '<small>' + ampm + '</small><span>' + (((hh + 11) % 12) + 1) + ':' + String(mm).padStart(2, '0') + '</span>';
     const net = $('lsbNet');
     if (net) { net.hidden = navigator.onLine !== false; net.textContent = RHT('오프라인'); }
   }
@@ -3146,7 +3146,7 @@
       const pct = Math.round(level * 100);
       box.hidden = false;
       $('lsbPct').textContent = pct + '%';
-      $('lsbLevel').style.width = 'calc((100% - 3px) * ' + (pct / 100) + ')';
+      $('lsbLevel').style.height = 'calc((100% - 3px) * ' + (pct / 100) + ')';
       $('lsbChg').hidden = !charging;
       box.classList.toggle('low', pct <= 20 && !charging);
     };
