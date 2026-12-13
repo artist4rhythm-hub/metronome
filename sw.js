@@ -1,6 +1,6 @@
 /* 리듬 하우스 메트로놈 — 오프라인 저장
    새 버전을 올릴 때마다 아래 CACHE 이름의 숫자를 바꿔 주세요. */
-const CACHE = 'rhm-v1-9-2'; // 1.9.2 확대 막기 · 가로 A 조정
+const CACHE = 'rhm-v1-9-3'; // 1.9.3 가로 상태 줄
 const FILES = [
   './',
   './index.html',

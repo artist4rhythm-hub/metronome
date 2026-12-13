@@ -1678,3 +1678,28 @@ html.land[data-land="c"] .app { grid-template-columns: calc(76px + var(--sl)) mi
   html.land[data-land="h"] .tab { font-size: 18px; }
   html.land .tempo-name, html.land .bpm-unit { font-size: 15px; }
 }
+
+/* ===== v1.9.3: 가로 화면 상태 줄 — 시계 · 배터리 · 연결 상태 (배경 투명) ===== */
+.lsb-probe { position: fixed; top: 0; left: 0; width: 0; height: 0; padding-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); visibility: hidden; pointer-events: none; }
+.lsb { display: none; }
+html.land.lsb-on .lsb {
+  display: flex; position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: 22px;
+  padding: 0 max(18px, var(--sl, 0px)) 0 max(18px, var(--sr2, 0px));
+  align-items: center; justify-content: space-between; pointer-events: none;
+  background: transparent; color: var(--ink, currentColor);
+  font: 600 12.5px/1 var(--font, system-ui), system-ui, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums;
+}
+html.land.lsb-on .app { padding-top: 22px; }
+.lsb-r { display: inline-flex; align-items: center; gap: 8px; }
+.lsb-net { font-size: 11px; opacity: .75; }
+.lsb-bat { display: inline-flex; align-items: center; gap: 4px; }
+.lsb-pct { font-size: 11.5px; }
+.lsb-cell { position: relative; display: inline-block; width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3.5px; opacity: .9; }
+.lsb-cell::after { content: ''; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: currentColor; }
+.lsb-cell b { position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; width: 0; max-width: calc(100% - 3px); border-radius: 1.5px; background: currentColor; }
+.lsb-bat.low .lsb-cell b { background: #e5484d; }
+.lsb-chg { font-size: 10px; }
+/* E(재생 중 숨김) · 큰 화면에서도 상태 줄 자리는 그대로 */
+html.land.lsb-on[data-land="a"] .top, html.land.lsb-on[data-land="e"] .top { padding-top: 4px; }
+html.land.lsb-on[data-land="d"] .bpm-num { font-size: min(22vh, 10vw); font-size: min(22cqh, 10cqw); }
+@media (max-height: 340px) { html.land.lsb-on .lsb { height: 16px; font-size: 11px; } html.land.lsb-on .app { padding-top: 16px; } .lsb-cell { width: 18px; height: 9px; } .lsb-cell::after { top: 2px; height: 3px; } }

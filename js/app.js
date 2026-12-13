@@ -2721,8 +2721,9 @@
   });
 
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
-  const APP_VERSION = '1.9.2';
+  const APP_VERSION = '1.9.3';
   const CHANGELOG = [
+    ['1.9.3', '2026-12-13', [RHT('가로 화면 맨 위에 시계 · 배터리가 보여요. 아이폰은 가로로 돌리면 기본 상태바를 숨기기 때문에 앱이 대신 보여 줘요.')]],
     ['1.9.2', '2026-12-13', [RHT('손가락으로 두 번 누르거나 벌려도 화면이 커졌다 작아졌다 하지 않게 했어요.'),
       RHT('가로 화면 A의 크기를 다시 맞췄어요. 패드에서는 다이얼이 더 크게, 폰에서는 아래 빈 띠 없이 꽉 차게 보여요.')]],
     ['1.9.1', '2026-12-11', [RHT('가로 화면이 생겼어요. 폰 · 패드를 가로로 돌리면 화면을 넓게 써요. 설정 → 가로 화면에서 여덟 가지(A~H) 중에 고를 수 있어요. 기본은 A예요.'),
@@ -3125,7 +3126,49 @@
     if (!on) root.classList.remove('land-hide', 'land-peek');
     else landPlaying(engine.playing);
     if (was !== on) scheduleFit();
+    lsbUpdate();
   }
+  // v1.9.3: 가로 화면 상태 줄 — 시스템 상태바가 없을 때(아이폰 가로)만 시계 · 배터리 · 연결 상태를 직접 보여 줌
+  var lsbT = 0, lsbBatT = 0;
+  function lsbTick() {
+    const d = new Date();
+    const el = $('lsbTime'); if (!el) return;
+    const hh = d.getHours(), mm = d.getMinutes();
+    el.textContent = (window.RHLANG === 'en' ? (((hh + 11) % 12) + 1) + ':' + String(mm).padStart(2, '0') + (hh < 12 ? ' AM' : ' PM')
+      : (hh < 12 ? '오전 ' : '오후 ') + (((hh + 11) % 12) + 1) + ':' + String(mm).padStart(2, '0'));
+    const net = $('lsbNet');
+    if (net) { net.hidden = navigator.onLine !== false; net.textContent = RHT('오프라인'); }
+  }
+  function lsbBattery() {
+    const show = function (level, charging) {
+      const box = $('lsbBat'); if (!box) return;
+      if (typeof level !== 'number' || !(level >= 0)) { box.hidden = true; return; }
+      const pct = Math.round(level * 100);
+      box.hidden = false;
+      $('lsbPct').textContent = pct + '%';
+      $('lsbLevel').style.width = 'calc((100% - 3px) * ' + (pct / 100) + ')';
+      $('lsbChg').hidden = !charging;
+      box.classList.toggle('low', pct <= 20 && !charging);
+    };
+    if (PLUG.Device && PLUG.Device.getBatteryInfo) {
+      PLUG.Device.getBatteryInfo().then(function (b) { show(b && b.batteryLevel, b && b.isCharging); }).catch(function () { show(null); });
+    } else if (navigator.getBattery) {
+      navigator.getBattery().then(function (b) { show(b.level, b.charging); }).catch(function () { show(null); });
+    } else show(null);
+  }
+  function lsbUpdate() {
+    const root = document.documentElement;
+    const probe = $('lsbProbe');
+    const safeTop = probe ? parseFloat(getComputedStyle(probe).paddingTop) || 0 : 0;
+    const on = root.classList.contains('land') && safeTop < 8;
+    root.classList.toggle('lsb-on', on);
+    const bar = $('lsb'); if (bar) bar.hidden = !on;
+    clearInterval(lsbT); clearInterval(lsbBatT);
+    if (on) { lsbTick(); lsbBattery(); lsbT = setInterval(lsbTick, 15000); lsbBatT = setInterval(lsbBattery, 60000); }
+  }
+  window.addEventListener('online', function () { if (document.documentElement.classList.contains('lsb-on')) lsbTick(); });
+  window.addEventListener('offline', function () { if (document.documentElement.classList.contains('lsb-on')) lsbTick(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && document.documentElement.classList.contains('lsb-on')) { lsbTick(); lsbBattery(); } });
   var landPeekT = 0, landHintShown = false;
   function landPlaying(p) {
     const root = document.documentElement;
