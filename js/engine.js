@@ -94,6 +94,14 @@
     try { p = ctx.resume(); } catch (e) { return Promise.resolve(); }
     return Promise.race([p && p.then ? p.catch(function () {}) : Promise.resolve(), new Promise(function (r) { setTimeout(r, 300); })]);
   }
+  // v1.10.0 소리 세션: playback = 무음 스위치를 켜도 소리 남(다른 음악은 멈춤) · ambient = 음악과 같이 들음(무음 스위치를 따름)
+  Engine.setSessionType = function (t) {
+    try { if (global.navigator.audioSession && global.navigator.audioSession.type !== t) global.navigator.audioSession.type = t; } catch (e) { /* 무시 */ }
+  };
+  Engine.prototype.setMix = function (on) {
+    this.mix = !!on;
+    Engine.setSessionType(this.mix ? 'ambient' : 'playback');
+  };
   Engine.prototype.init = async function () {
     if (this.ctx) {
       await resumeSoon(this.ctx);
@@ -103,8 +111,8 @@
     if (!AC) throw new Error('no-audio');
     // 아이폰 무음 스위치가 켜져 있어도 소리가 나게 (사파리 웹 · 홈 화면 앱)
     // 앱(Capacitor) 안에서는 네이티브 쪽에서 "재생 + 다른 앱 소리와 섞기"로 설정하므로 건드리지 않음
-    const native = global.Capacitor && global.Capacitor.isNativePlatform && global.Capacitor.isNativePlatform();
-    if (!native) { try { if (global.navigator.audioSession) global.navigator.audioSession.type = 'playback'; } catch (e) { /* 무시 */ } }
+    // v1.10.0: 앱(WKWebView)도 웹 소리는 별도 프로세스에서 나서 네이티브 설정이 닿지 않음 → 앱에서도 직접 지정
+    Engine.setSessionType(this.mix ? 'ambient' : 'playback');
     this.ctx = new AC({ latencyHint: 'interactive' });
     this.master = this.ctx.createGain();
     this.master.connect(this.ctx.destination);

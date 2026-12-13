@@ -647,5 +647,8 @@ window.RH_EN = {"리듬 하우스 메트로놈":"Rhythm House Metronome",
 "전체 기간 기록은 프로에서 볼 수 있어요":"Full history is a Pro feature",
 "새 홈 화면이에요. 위쪽 패널에 큰 숫자와 ＋ · − 버튼, 박 막대가 모였고, 아래에 탭 · 재생 버튼이 나란히 있어요. 예전 다이얼 화면은 설정 → 홈 화면 모양에서 고를 수 있어요.":"A new home screen. The top panel holds the big tempo number, + and − buttons and beat bars; Tap and Play sit side by side below. The old dial is still available in Settings → Home layout.",
 "기록 화면이 연습 통계로 바뀌었어요. 이번 주 · 30일 · 전체 연습 시간, 자주 쓴 BPM, 많이 연습한 템포, 연습 스타일(기본 · 자동 템포 · 무음 마디 · 곡 지도 · 합주)을 한눈에 봐요.":"The Log screen is now Practice stats: time practiced this week, last 30 days and all time, your top BPM, most-practiced tempos and practice style (basic, tempo ramp, silent bars, song maps, band) at a glance.",
-"합주 방 만들기를 누구나 무료로 쓸 수 있어요.":"Anyone can now create a band room for free."
+"합주 방 만들기를 누구나 무료로 쓸 수 있어요.":"Anyone can now create a band room for free.",
+"음악과 같이 듣기":"Play along with music",
+"켜면 다른 앱 음악이 멈추지 않아요. 대신 무음 모드에서는 소리가 안 나요":"Other apps' music keeps playing, but the click follows the silent switch",
+"무음 모드(무음 스위치)에서도 소리가 나요. 다른 앱 음악과 같이 들으려면 설정 → 기타 → 음악과 같이 듣기를 켜요.":"Sound now plays even with the silent switch on. To hear other apps' music at the same time, turn on Settings \u2192 Other \u2192 Play along with music."
 };

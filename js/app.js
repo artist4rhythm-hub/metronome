@@ -58,6 +58,7 @@
     gap: { on: false, play: 4, mute: 4 }, // v1.9.0 무음 마디 연습
     timer: 0, pracBig: false, ui: 'basic',
     land: 'a', // v1.9.1 가로 화면 구성 (a~h)
+    mix: false, // v1.10.0 음악과 같이 듣기 (끄면 무음 모드에서도 소리)
     look: 'panel' // v2.0 세로 홈 화면 모양: panel(새 패널) · dial(예전 다이얼)
   };
   const ROLES = ['accent', 'beat', 'sub', 'poly'];
@@ -175,6 +176,7 @@
   }
 
   let S = load();
+  engine.mix = !!S.mix; // v1.10.0 소리 세션 (무음 모드에서도 소리)
 
   /* ---------- 색상 테마: skin(8가지) × mode(밝게 · 어둡게) ---------- */
   // [id, 이름, 설명, 프로, 밝게 견본[bg, surface, brand, accent, ink, dot, brandInk], 어둡게 견본]
@@ -880,6 +882,7 @@
     $('vibrate').disabled = !canVibrate;
     if (!canVibrate) $('vibrateNote').textContent = RHT('이 기기의 브라우저는 지원하지 않아요 · 앱 버전에서 지원');
     $('vibrate').addEventListener('change', function (e) { S.vibrate = e.target.checked; save(); });
+    $('mixAudio').addEventListener('change', function (e) { S.mix = e.target.checked; engine.setMix(S.mix); save(); });
     $('wake').addEventListener('change', function (e) {
       S.wake = e.target.checked;
       if (!S.wake) releaseWake(); else if (engine.playing) requestWake();
@@ -900,6 +903,7 @@
     renderLandGrid();
     $('vibrate').checked = S.vibrate && !$('vibrate').disabled;
     $('wake').checked = S.wake;
+    $('mixAudio').checked = !!S.mix;
     $('offset').value = S.offset;
     $('offsetVal').textContent = (S.offset > 0 ? '+' : '') + S.offset + 'ms';
   }
@@ -2807,7 +2811,8 @@
   const CHANGELOG = [
     ['1.10.0', '2026-12-13', [RHT('새 홈 화면이에요. 위쪽 패널에 큰 숫자와 ＋ · − 버튼, 박 막대가 모였고, 아래에 탭 · 재생 버튼이 나란히 있어요. 예전 다이얼 화면은 설정 → 홈 화면 모양에서 고를 수 있어요.'),
       RHT('기록 화면이 연습 통계로 바뀌었어요. 이번 주 · 30일 · 전체 연습 시간, 자주 쓴 BPM, 많이 연습한 템포, 연습 스타일(기본 · 자동 템포 · 무음 마디 · 곡 지도 · 합주)을 한눈에 봐요.'),
-      RHT('합주 방 만들기를 누구나 무료로 쓸 수 있어요.')]],
+      RHT('합주 방 만들기를 누구나 무료로 쓸 수 있어요.'),
+      RHT('무음 모드(무음 스위치)에서도 소리가 나요. 다른 앱 음악과 같이 들으려면 설정 → 기타 → 음악과 같이 듣기를 켜요.')]],
     ['1.9.3', '2026-12-13', [RHT('가로 화면 오른쪽 끝에 시계 · 배터리가 세로로 보여요. 아이폰은 가로로 돌리면 기본 상태바를 숨기기 때문에 앱이 대신 보여 줘요.')]],
     ['1.9.2', '2026-12-13', [RHT('손가락으로 두 번 누르거나 벌려도 화면이 커졌다 작아졌다 하지 않게 했어요.'),
       RHT('가로 화면 A의 크기를 다시 맞췄어요. 패드에서는 다이얼이 더 크게, 폰에서는 아래 빈 띠 없이 꽉 차게 보여요.')]],
