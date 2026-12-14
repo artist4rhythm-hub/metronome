@@ -74,6 +74,9 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
       </div>
     </div>
 
+    <!-- v1.11 스튜디오: 흘러가는 눈금자 (좌우로 밀어 빠르기 조절) -->
+    <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="빠르기 눈금자. 좌우로 밀어 조절" aria-valuemin="20" aria-valuemax="400" aria-valuenow="96"><i class="ruler-mark" aria-hidden="true"></i></div>
+
     <div class="pendulum" id="pendulum" aria-hidden="true">
       <svg viewBox="0 0 300 136">
         <path class="pend-track" d="M 64.2 56 A 112 112 0 0 1 235.8 56"></path>
@@ -174,15 +177,21 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
     </div>
 
     <div class="chips">
-      <button class="chip" id="chipMeter" type="button">4/4 박자</button>
-      <button class="chip" id="chipSub" type="button">분할 없음</button>
-      <button class="chip" id="chipSound" type="button">소리 · 클릭</button>
+      <button class="chip" id="chipMeter" type="button" data-k="박자">4/4 박자</button>
+      <button class="chip" id="chipSub" type="button" data-k="분할">분할 없음</button>
+      <button class="chip" id="chipSound" type="button" data-k="소리">소리 · 클릭</button>
     </div>
 
     <!-- v2.0: 이번 주 연습 (누르면 기록 화면) -->
     <button class="week-card" id="weekCard" type="button">
       <span class="wk-text"><span class="wk-label">이번 주 연습</span><span class="wk-val" id="wkVal">0분</span></span>
       <span class="wk-bars" id="wkBars" aria-hidden="true"></span>
+    </button>
+    <!-- v1.11 스튜디오 (패드): 합주 방 카드 -->
+    <button class="room-card" id="roomCard" type="button">
+      <span class="rc-label">합주 방</span>
+      <span class="rc-code" id="rcCode">열기</span>
+      <span class="rc-sub" id="rcSub">여러 기기 박 맞추기 · 무료</span>
     </button>
 
     <button class="play" id="play" type="button" aria-label="재생">
@@ -623,10 +632,10 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
   <!-- v2.0: 홈 화면 모양 -->
   <h3>홈 화면 모양</h3>
   <div class="seg wide" role="group" aria-label="홈 화면 모양">
-    <button type="button" data-look="panel" aria-pressed="true">패널</button>
-    <button type="button" data-look="dial" aria-pressed="false">다이얼</button>
+    <button type="button" data-look="studio" aria-pressed="true">스튜디오</button>
+    <button type="button" data-look="console" aria-pressed="false">콘솔</button>
   </div>
-  <p class="hint">세로 화면의 기본 화면 모양이에요. 가로 화면은 아래 '가로 화면'에서 골라요.</p>
+  <p class="hint">스튜디오는 큰 숫자와 눈금자, 콘솔은 큰 타일로 보여요. 폰 · 패드 크기에 맞춰 자동으로 배치돼요.</p>
 
   <!-- v1.9.1: 가로 화면 구성 -->
   <h3>가로 화면</h3>

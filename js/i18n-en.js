@@ -685,5 +685,16 @@ window.RH_EN = {"리듬 하우스 메트로놈":"Rhythm House Metronome",
 "보면대 모드":"Stand mode",
 "박 번호를 화면 가득 크게 · 무대 · 레슨용":"Full-screen beat numbers for stage and lessons",
 "시작":"Start",
-"정지":"Stop"
+"정지":"Stop",
+"합주 방":"Band room",
+"열기":"Open",
+"여러 기기 박 맞추기 · 무료":"Sync beats across devices · free",
+"명 연결 · ":" connected · ",
+"참가":"member",
+"스튜디오":"Studio",
+"콘솔":"Console",
+"스튜디오는 큰 숫자와 눈금자, 콘솔은 큰 타일로 보여요. 폰 · 패드 크기에 맞춰 자동으로 배치돼요.":"Studio shows a big number and a tempo ruler; Console uses large tiles. Both adapt to phone and iPad sizes.",
+"빠르기 눈금자. 좌우로 밀어 조절":"Tempo ruler. Slide left or right to adjust",
+"빠르기 1 낮추기":"Tempo down 1",
+"빠르기 1 올리기":"Tempo up 1"
 };

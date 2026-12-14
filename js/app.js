@@ -59,7 +59,7 @@
     timer: 0, pracBig: false, ui: 'basic',
     land: 'a', // v1.9.1 가로 화면 구성 (a~h)
     mix: false, // v1.10.0 음악과 같이 듣기 (끄면 무음 모드에서도 소리)
-    look: 'panel' // v2.0 세로 홈 화면 모양: panel(새 패널) · dial(예전 다이얼)
+    look: 'studio' // v1.11 홈 화면 모양: studio(큰 숫자 · 눈금자) · console(타일)
   };
   const ROLES = ['accent', 'beat', 'sub', 'poly'];
 
@@ -75,7 +75,7 @@
         s = Object.assign(s, v);
         s.poly = Object.assign({ on: false, n: 3 }, v.poly || {});
         if (!/^[a-h]$/.test(String(v.land || ''))) s.land = 'a';
-        if (s.look !== 'panel' && s.look !== 'dial') s.look = 'panel';
+        if (s.look !== 'studio' && s.look !== 'console') s.look = 'studio';
         // 예전 버전 설정 옮기기
         const base = JSON.parse(JSON.stringify(DEFAULTS.voices));
         if (!v.voices && v.sound) ROLES.forEach(function (r) { base[r].sound = v.sound; });
@@ -213,10 +213,13 @@
   // v2.0: 세로 화면 · 기본 화면 · '패널' 모양일 때 홈 위쪽이 진한 색 패널
   function lookPanel() {
     const r = document.documentElement;
-    return r.classList.contains('look-panel') && !r.classList.contains('land') && !r.classList.contains('land-other');
+    return r.classList.contains('look-alt') && !r.classList.contains('land') && !r.classList.contains('land-other');
   }
   function applyLook() {
-    document.documentElement.classList.toggle('look-panel', S.look === 'panel' && S.ui !== 'simple');
+    const r = document.documentElement, alt = S.ui !== 'simple';
+    r.classList.toggle('look-alt', alt);
+    r.classList.toggle('look-studio', alt && S.look === 'studio');
+    r.classList.toggle('look-console', alt && S.look === 'console');
     document.querySelectorAll('[data-look]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.look === S.look)); });
   }
   function applyTheme() {
@@ -228,7 +231,7 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', getComputedStyle(r).getPropertyValue('--bg').trim() || '#F6F7F4');
     // 앱(안드로이드 · 아이폰): 맨 위 시계 · 배터리 글자색을 테마 밝기에 맞춤 (어두운 테마 → 흰 글자)
-    const pnl = lookPanel();
+    const pnl = false; // v1.11: 위쪽 진한 패널 없음
     if (meta && pnl) meta.setAttribute('content', getComputedStyle(r).getPropertyValue('--pnl').trim() || '#123B2A');
     try { if (PLUG.SystemBars) PLUG.SystemBars.setStyle({ style: (pnl || resolvedMode() === 'dark') ? 'DARK' : 'LIGHT' }); } catch (e) { /* 무시 */ }
   }
@@ -238,6 +241,7 @@
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, stop, { passive: false }); });
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   })();
+  ['chipMeter', 'chipSub', 'chipSound'].forEach(function (id) { const c = $(id); if (c) c.setAttribute('data-k', RHT(c.getAttribute('data-k'))); });
   applyLook();
   applyTheme();
   if (darkMQ) {
@@ -302,6 +306,8 @@
     const ang = (120 + 300 * frac) * Math.PI / 180;
     $('dialKnob').setAttribute('cx', (140 + R * Math.cos(ang)).toFixed(1));
     $('dialKnob').setAttribute('cy', (140 + R * Math.sin(ang)).toFixed(1));
+    const rl = $('ruler');
+    if (rl) { rl.style.setProperty('--bpm', S.bpm); rl.setAttribute('aria-valuenow', S.bpm); }
     renderPrac();
   }
 
@@ -402,6 +408,27 @@
   hold($('plus'), 1);
   hold($('pMinus'), -1);
   hold($('pPlus'), 1);
+  // v1.11 스튜디오 눈금자: 좌우로 밀면 눈금이 흘러가며 빠르기가 바뀜 (6px = 1 BPM)
+  (function () {
+    const rl = $('ruler');
+    if (!rl) return;
+    let sx = 0, sb = 0, on = false;
+    rl.addEventListener('pointerdown', function (e) {
+      on = true; sx = e.clientX; sb = S.bpm;
+      try { rl.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+      e.preventDefault();
+    });
+    rl.addEventListener('pointermove', function (e) {
+      if (!on) return;
+      const nb = sb - Math.round((e.clientX - sx) / 6);
+      if (nb !== S.bpm) setBpm(nb);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { rl.addEventListener(ev, function () { on = false; }); });
+    rl.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setBpm(S.bpm + 1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setBpm(S.bpm - 1); }
+    });
+  })();
 
   /* ---------- 탭 템포 (F2) ---------- */
   let taps = [];
@@ -1227,6 +1254,7 @@
       toast(RHT('연습 기록을 지웠어요'));
     });
     $('weekCard').addEventListener('click', function () { setView('log'); });
+    $('roomCard').addEventListener('click', function () { $('btnBand').click(); });
   }
   // 홈 화면 '이번 주 연습' 카드
   function renderWeek() {
@@ -1703,8 +1731,22 @@
     $('bandStatusSub').textContent = sy.err == null ? RHT('시계 맞추는 중…') : RHT('박 맞춤 ±') + sy.err + RHT('ms · 왕복 ') + Math.round(sy.rtt) + 'ms';
     $('bandLive').classList.toggle('ok', sy.err != null && sy.err <= 10);
   }
+  // v1.11 스튜디오 (패드): 홈의 합주 방 카드
+  function renderRoomCard() {
+    const sy = band.sync, role = bandRole();
+    if (!$('rcCode')) return;
+    if (role && sy) {
+      const n = Object.keys(sy.members || {}).length;
+      $('rcCode').textContent = sy.code || '—';
+      $('rcSub').textContent = n + RHT('명 연결 · ') + (role === 'leader' ? RHT('리더') : RHT('참가'));
+    } else {
+      $('rcCode').textContent = RHT('열기');
+      $('rcSub').textContent = RHT('여러 기기 박 맞추기 · 무료');
+    }
+  }
   function renderBand() {
     const sy = band.sync, role = bandRole();
+    renderRoomCard();
     const badge = $('bandBadge');
     const count = sy ? Object.keys(sy.members || {}).length : 0;
     badge.hidden = !role;
@@ -2727,7 +2769,8 @@
     for (let i = 0; i < kids.length; i++) {
       const el = kids[i];
       if (el.hidden) continue;
-      if (el.id === 'play' && lookPanel()) continue; // 패널 모양: 재생 버튼은 탭 옆 같은 줄
+      if (el.id === 'play' && lookPanel()) continue; // 스튜디오 · 콘솔: 재생 버튼은 탭 옆 같은 줄
+      if (lookPanel() && (el.id === 'roomCard' || el.id === 'weekCard')) { if (el.id === 'weekCard' && el.offsetParent) { sum += 140; n++; } continue; } // 카드 줄: 최소 높이만
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') continue;
       sum += el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
@@ -2760,7 +2803,6 @@
     // 1) 다이얼 · 박 보기를 같이 늘이고 줄여 봄
     let f = fitVar(home, '--fit', FIT_MIN, FIT_MAX);
     // v2.0 패널 모양: 자리가 모자라면 '이번 주 연습' 카드부터 접음
-    if (lookPanel() && f < 0.8) { home.classList.add('no-week'); f = fitVar(home, '--fit', FIT_MIN, FIT_MAX); }
     // 2) 많이 줄여야 하면(작은 폰): 다이얼은 0.72배로 지키고, 박 보기만 더 줄여 봄
     const DIAL_KEEP = 0.62;
     if (f < DIAL_KEEP && hasView(home)) {
@@ -2786,7 +2828,7 @@
   // v2.0: 패널 배경 높이 = 화면 맨 위부터 박 줄 아래까지
   function panelSize() {
     const app = $('app');
-    if (!lookPanel()) { app.style.removeProperty('--pnl-h'); return; }
+    app.style.removeProperty('--pnl-h'); return; // v1.11: 패널 배경 없음
     const b = $('beats').getBoundingClientRect(), a = app.getBoundingClientRect();
     if (!b.height) return;
     app.style.setProperty('--pnl-h', Math.round(b.bottom - a.top + 14) + 'px');

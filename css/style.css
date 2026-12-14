@@ -1927,3 +1927,190 @@ html.is-pro .pro-buy { display: none; }
   .sd-bpm { flex: 1 1 100%; }
   .sd-play { flex: 1; }
 }
+
+/* ==========================================================================
+   v1.11 리뉴얼 — 스튜디오 · 콘솔 홈 (세로 화면: 폰 · 패드 세로)
+   격자: 위 여백 · 숫자 · 눈금자 · 박 · 박 보기 · 여백 · 설정 카드 · (패드) 이번 주 · 합주 방 · 탭 + 재생
+   ========================================================================== */
+.ruler, .room-card { display: none; }
+html.look-alt:not(.land):not(.land-other) .home:not(.focus) {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(4px, .6fr) auto auto auto auto auto minmax(8px, 1fr) auto auto auto;
+  grid-template-areas: "." "dial" "ruler" "beats" "view" "prac" "." "chips" "cards" "ctl";
+  grid-template-areas: ". ." "dial dial" "ruler ruler" "beats beats" "view view" "prac prac" ". ." "chips chips" "week room" "adj play";
+  row-gap: 0; column-gap: 10px; align-items: stretch; justify-items: stretch;
+  padding-block: 4px 12px; box-sizing: border-box;
+}
+html.look-alt:not(.land):not(.land-other) :where(.home:not(.focus) > *) { margin: 0; }
+/* 폭: 폰은 좌우 20px, 패드는 화면을 넓게 씀 (예전 520px 기둥 없앰) */
+html.look-alt :is(.top, .home, .view, .tabs-inner) { padding-left: max(20px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px))); padding-right: max(20px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))); }
+@media (min-width: 700px) {
+  html.look-alt:not(.land) :is(.top, .home, .view, .tabs-inner) { max-width: 1000px; padding-left: 44px; padding-right: 44px; }
+}
+html.look-alt:not(.land):not(.land-other) .dial { grid-area: dial; }
+html.look-alt:not(.land):not(.land-other) .ruler { grid-area: ruler; }
+html.look-alt:not(.land):not(.land-other) .beats { grid-area: beats; }
+html.look-alt:not(.land):not(.land-other) :is(.pendulum, .score, .viz, .sring) { grid-area: view; justify-self: center; margin-top: 14px; }
+html.look-alt:not(.land):not(.land-other) .prac { grid-area: prac; margin-top: 12px; }
+html.look-alt:not(.land):not(.land-other) .chips { grid-area: chips; }
+html.look-alt:not(.land):not(.land-other) .week-card { grid-area: week; }
+html.look-alt:not(.land):not(.land-other) .room-card { grid-area: room; }
+html.look-alt:not(.land):not(.land-other) .adjust { grid-area: adj; }
+html.look-alt:not(.land):not(.land-other) .home:not(.focus) > .play { grid-area: play; }
+html.look-alt:not(.land):not(.land-other) .home:not(.focus) .pfocus { display: none; }
+
+/* 큰 숫자 */
+html.look-alt:not(.land):not(.land-other) .dial {
+  --d: 290px; width: 100%; height: auto; border-radius: 0; cursor: default; touch-action: auto;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 0 2px; margin-bottom: 18px;
+}
+html.look-alt:not(.land):not(.land-other) .dial svg { display: none; }
+html.look-alt:not(.land):not(.land-other) .dial-center {
+  position: static; inset: auto; align-items: flex-start; text-align: left; touch-action: none; min-width: 0; gap: 0; color: var(--ink); border-radius: 12px;
+}
+html.look-alt:not(.land):not(.land-other) .dial-center::before {
+  content: "TEMPO"; font-size: 12px; letter-spacing: .16em; color: var(--quiet); margin-bottom: 6px;
+}
+html.look-alt:not(.land):not(.land-other) .bpm-num,
+html.look-alt:not(.land):not(.land-other) .bpm-num.wide {
+  font-size: clamp(84px, calc(150px * var(--fit, 1)), 170px); font-weight: 500; line-height: .88; letter-spacing: -0.045em;
+}
+html.look-alt:not(.land):not(.land-other) .bpm-unit { display: none; }
+html.look-alt:not(.land):not(.land-other) .tempo-name { font-size: 14px; color: var(--quiet); max-width: 70vw; margin-top: 10px; }
+html.look-alt:not(.land):not(.land-other) .pnl-steps { display: none; }
+
+/* 흘러가는 눈금자: 가운데 주황 선이 지금 빠르기, 10단위 긴 눈금 · 2단위 짧은 눈금 (1 BPM = 6px) */
+html.look-alt:not(.land):not(.land-other) .ruler {
+  display: block; position: relative; height: 46px; margin-bottom: 18px; cursor: ew-resize; touch-action: none; outline-offset: 4px;
+  --u: 6px;
+  background-image:
+    linear-gradient(90deg, var(--quiet) 0 2px, transparent 2px),
+    linear-gradient(90deg, var(--line) 0 1.5px, transparent 1.5px);
+  background-size: calc(var(--u) * 10) 24px, calc(var(--u) * 2) 14px;
+  background-repeat: repeat-x;
+  background-position: calc(50% - var(--bpm, 96) * var(--u)) 10px, calc(50% - var(--bpm, 96) * var(--u)) 15px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  opacity: .9;
+}
+html.look-alt:not(.land):not(.land-other) .ruler-mark {
+  position: absolute; left: 50%; top: 2px; bottom: 2px; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--accent);
+}
+
+/* 박: 가는 막대 */
+html.look-alt:not(.land):not(.land-other) .beats { max-width: none; gap: 8px; margin-bottom: 4px; }
+html.look-alt:not(.land):not(.land-other) .beat { flex: 1 1 0; min-width: 0; min-height: 34px; gap: 8px; justify-content: flex-end; color: var(--quiet); padding: 0; }
+html.look-alt:not(.land):not(.land-other) .beats.many { gap: 4px; }
+html.look-alt:not(.land):not(.land-other) .beat .dot { width: 100%; height: 8px; border-radius: 4px; background: var(--track); border: 0; transform: none; box-shadow: none; }
+html.look-alt:not(.land):not(.land-other) .lvl-3 .dot { height: 12px; background: color-mix(in srgb, var(--ink) 30%, var(--track)); }
+html.look-alt:not(.land):not(.land-other) .lvl-1 .dot { height: 5px; }
+html.look-alt:not(.land):not(.land-other) .lvl-0 .dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
+html.look-alt:not(.land):not(.land-other) .beat.now .dot { background: var(--accent); }
+html.look-alt:not(.land):not(.land-other) .lvl-0.now .dot { background: transparent; box-shadow: inset 0 0 0 1.5px var(--accent); }
+html.look-alt:not(.land):not(.land-other) .beat .lbl { font-size: 12px; }
+html.look-alt:not(.land):not(.land-other) .beat.now .lbl { color: var(--ink); }
+
+/* 설정 카드 3개: 작은 이름 + 굵은 값 */
+html.look-alt:not(.land):not(.land-other) .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+html.look-alt:not(.land):not(.land-other) .chip {
+  width: 100%; min-height: 60px; height: auto; border-radius: 16px; background: transparent; border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 10px 14px;
+  font-size: 15px; font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink);
+}
+html.look-alt:not(.land):not(.land-other) .chip::before { content: attr(data-k); font-size: 11.5px; font-weight: 500; color: var(--quiet); }
+html.look-alt:not(.land):not(.land-other) .chip svg { display: none; }
+
+/* 탭 + 재생 */
+html.look-alt:not(.land):not(.land-other) .adjust { display: flex; gap: 10px; align-items: center; }
+html.look-alt:not(.land):not(.land-other) .adjust > .round { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 50%; background: transparent; border: 1px solid var(--line); font-size: 26px; }
+html.look-alt:not(.land):not(.land-other) .tap { flex: 1; width: auto; height: 64px; border-radius: 32px; background: transparent; border: 1px solid var(--line); font-size: 17px; }
+html.look-alt:not(.land):not(.land-other) .home:not(.focus) > .play { width: 104px; height: 64px; border-radius: 32px; background: var(--accent); color: var(--accent-on, #1A0A02); }
+html.look-alt:not(.land):not(.land-other) .play.playing { background: var(--ink); color: var(--bg); }
+
+/* 이번 주 · 합주 방 카드 (패드에서만) */
+html.look-alt:not(.land):not(.land-other) .week-card,
+html.look-alt:not(.land):not(.land-other) .room-card { display: none; }
+.room-card { border: 1px solid var(--line); border-radius: 20px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; padding: 20px; flex-direction: column; align-items: flex-start; gap: 6px; }
+.rc-label { font-size: 13px; color: var(--quiet); }
+.rc-code { font-family: var(--font-num); font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
+.rc-sub { font-size: 13px; color: var(--quiet); margin-top: auto; }
+
+@media (max-width: 370px) {
+  html.look-alt:not(.land):not(.land-other) .adjust > .round { width: 54px; height: 54px; flex-basis: 54px; }
+  html.look-alt:not(.land):not(.land-other) .home:not(.focus) > .play { width: 88px; }
+  html.look-alt:not(.land):not(.land-other) .chip { font-size: 14px; padding: 8px 10px; }
+}
+
+/* ---------- 패드 세로 (폭 700 이상): 숫자 옆 ＋/− · 아래 카드가 남는 높이를 채움 · 탭 + 큰 재생 ---------- */
+@media (min-width: 700px) {
+  html.look-alt:not(.land):not(.land-other) .home:not(.focus) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: minmax(4px, .4fr) auto auto auto auto auto auto minmax(160px, 1.4fr) auto;
+    grid-template-areas: ". ." "dial dial" "ruler ruler" "beats beats" "view view" "prac prac" "chips chips" "week room" "adj play";
+    column-gap: 14px; padding-block: 8px 18px;
+  }
+  html.look-alt:not(.land):not(.land-other) .bpm-num,
+  html.look-alt:not(.land):not(.land-other) .bpm-num.wide { font-size: clamp(150px, calc(250px * var(--fit, 1)), 280px); }
+  html.look-alt:not(.land):not(.land-other) .tempo-name { font-size: 16px; }
+  html.look-alt:not(.land):not(.land-other) .dial-center::before { font-size: 13px; }
+  html.look-alt:not(.land):not(.land-other) .pnl-steps { display: flex; flex-direction: column; gap: 12px; width: 200px; padding-bottom: 6px; }
+  html.look-alt:not(.land):not(.land-other) .pnl-step { width: 100%; height: 78px; border-radius: 24px; background: transparent; border: 1px solid var(--line); color: var(--ink); font-size: 32px; }
+  html.look-alt:not(.land):not(.land-other) .ruler { height: 54px; margin-bottom: 22px; --u: 8px; }
+  html.look-alt:not(.land):not(.land-other) .beat .dot { height: 12px; border-radius: 6px; }
+  html.look-alt:not(.land):not(.land-other) .lvl-3 .dot { height: 16px; }
+  html.look-alt:not(.land):not(.land-other) .chips { gap: 14px; margin: 22px 0 14px; }
+  html.look-alt:not(.land):not(.land-other) .chip { min-height: 78px; padding: 14px 18px; font-size: 20px; border-radius: 18px; }
+  html.look-alt:not(.land):not(.land-other) .chip::before { font-size: 13px; }
+  html.look-alt:not(.land):not(.land-other) .week-card { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; padding: 20px; border-radius: 20px; background: transparent; margin-bottom: 14px; }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-text { flex: 0; }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-bars { flex: 1; height: auto; min-height: 60px; gap: 8px; margin-top: 12px; }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-bars i { flex: 1; width: auto; border-radius: 5px; background: var(--brand); }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-bars i.today { background: var(--accent); }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-bars i.fut { background: var(--track); }
+  html.look-alt:not(.land):not(.land-other) .room-card { display: flex; margin-bottom: 14px; }
+  html.look-alt:not(.land):not(.land-other) .adjust > .round { display: none; }
+  html.look-alt:not(.land):not(.land-other) .tap { height: 84px; border-radius: 42px; font-size: 20px; }
+  html.look-alt:not(.land):not(.land-other) .home:not(.focus) > .play { width: 100%; height: 84px; border-radius: 42px; }
+  html.look-alt:not(.land):not(.land-other) .home.no-week .week-card { display: none !important; }
+}
+
+/* ---------- 콘솔: 같은 격자에 채워진 타일 · 박은 큰 숫자 칸 ---------- */
+html.look-console:not(.land):not(.land-other) .dial { background: var(--surface); border-radius: 24px; padding: 18px 18px 16px; margin-bottom: 10px; }
+html.look-console:not(.land):not(.land-other) .ruler { display: none; }
+html.look-console:not(.land):not(.land-other) .chip,
+html.look-console:not(.land):not(.land-other) .week-card,
+html.look-console:not(.land):not(.land-other) .room-card,
+html.look-console:not(.land):not(.land-other) .tap,
+html.look-console:not(.land):not(.land-other) .adjust > .round,
+html.look-console:not(.land):not(.land-other) .pnl-step { background: var(--surface); border-color: transparent; }
+html.look-console:not(.land):not(.land-other) .adjust > .round { border-radius: 20px; }
+html.look-console:not(.land):not(.land-other) .tap,
+html.look-console:not(.land):not(.land-other) .home:not(.focus) > .play { border-radius: 20px; }
+html.look-console:not(.land):not(.land-other) .beats { background: var(--surface); border-radius: 24px; padding: 8px; gap: 8px; margin-bottom: 10px; min-height: clamp(96px, 16vh, 240px); }
+html.look-console:not(.land):not(.land-other) .beat { position: relative; border-radius: 16px; background: var(--track); justify-content: center; min-height: 0; }
+html.look-console:not(.land):not(.land-other) .beat .dot { position: absolute; inset: 0; width: auto; height: auto !important; border-radius: 16px; background: transparent !important; box-shadow: none !important; }
+html.look-console:not(.land):not(.land-other) .beat .lbl { position: relative; font-family: var(--font-num); font-size: clamp(28px, 7vw, 88px); font-weight: 700; color: var(--quiet); opacity: .55; }
+html.look-console:not(.land):not(.land-other) .beat.now { background: var(--accent); }
+html.look-console:not(.land):not(.land-other) .beat.now .lbl { color: var(--accent-on, #1A0A02); opacity: 1; }
+html.look-console:not(.land):not(.land-other) .lvl-0 { background: transparent; box-shadow: inset 0 0 0 2px var(--track); }
+html.look-console:not(.land):not(.land-other) .beats .subs { display: none; }
+
+html.look-console:not(.land):not(.land-other) .dial .pnl-step { background: var(--bg); }
+@media (min-width: 700px) {
+  /* 홈의 이번 주 · 합주 방 카드는 남는 높이를 나눠 가짐 — 아주 낮은 패드 화면에서만 접음 */
+  html.look-alt:not(.land):not(.land-other) .home.no-week .week-card { display: flex !important; }
+}
+@media (min-width: 700px) {
+  html.look-alt:not(.land):not(.land-other) .week-card { display: grid !important; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; overflow: hidden; }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-bars { height: 100%; min-height: 0; margin-top: 14px; align-items: flex-end; }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-val { font-size: 22px; }
+}
+@media (min-width: 700px) {
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-bars { width: 100%; justify-self: stretch; }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-bars i { flex: 1 1 0; width: auto; }
+  html.look-alt:not(.land):not(.land-other) .week-card .wk-bars i.fut { height: 6px !important; }
+}
+@media (min-width: 700px) {
+  html.look-alt:not(.land):not(.land-other) .week-card { grid-template-columns: minmax(0, 1fr); width: 100%; box-sizing: border-box; }
+  html.look-alt:not(.land):not(.land-other) .room-card { width: 100%; box-sizing: border-box; }
+}
