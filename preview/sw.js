@@ -1,6 +1,6 @@
 /* 리듬 하우스 메트로놈 — 오프라인 저장
    새 버전을 올릴 때마다 아래 CACHE 이름의 숫자를 바꿔 주세요. */
-const CACHE = 'rhm-preview-3'; // v1.11 심플 모드 개선
+const CACHE = 'rhm-preview-4'; // 기기별 검사 반영
 const FILES = [
   './',
   './index.html',
