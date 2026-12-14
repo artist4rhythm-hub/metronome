@@ -2114,3 +2114,80 @@ html.look-console:not(.land):not(.land-other) .dial .pnl-step { background: var(
   html.look-alt:not(.land):not(.land-other) .week-card { grid-template-columns: minmax(0, 1fr); width: 100%; box-sizing: border-box; }
   html.look-alt:not(.land):not(.land-other) .room-card { width: 100%; box-sizing: border-box; }
 }
+
+/* ==========================================================================
+   v1.11 패드 가로 (html.wide: 스튜디오 · 콘솔, 폭 1000 이상)
+   왼쪽 메뉴 띠 · 가운데 메트로놈 · 오른쪽 카드 칸 (이번 주 · 합주 방 · 곡 지도)
+   ========================================================================== */
+.home-side { display: contents; }
+.map-card { display: none; }
+.room-card, .map-card { border: 1px solid var(--line); border-radius: 20px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; padding: 20px; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.map-card .rc-sub { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+html.wide .app {
+  display: grid; grid-template-columns: calc(108px + var(--safe-area-inset-left, env(safe-area-inset-left, 0px))) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+html.wide .top { grid-column: 2; grid-row: 1; }
+html.wide .home, html.wide .view { grid-column: 2; grid-row: 2; }
+html.wide .tabs {
+  grid-column: 1; grid-row: 1 / -1; display: flex; align-items: center;
+  border-top: 0; border-right: 1px solid var(--line); margin-bottom: calc(-1 * var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  padding-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+html.wide .tabs-inner { display: flex; flex-direction: column; gap: 8px; max-width: none; width: 100%; padding: 0 12px !important; }
+html.wide .tab { min-height: 78px; border-radius: 20px; gap: 6px; font-size: 13px; }
+html.wide .tab[aria-current="page"] { background: var(--track); color: var(--ink); }
+html.wide :is(.top, .home, .view) { max-width: 1440px !important; padding-left: 40px !important; padding-right: max(40px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))) !important; }
+html.wide .top { padding-block: 18px 2px; }
+
+html.look-alt.wide:not(.land):not(.land-other) .home:not(.focus) {
+  grid-template-columns: minmax(0, 1fr) minmax(180px, .42fr) minmax(300px, .8fr);
+  grid-template-rows: minmax(4px, .5fr) auto auto auto auto auto minmax(8px, 1fr) auto auto;
+  grid-template-areas: ". . side" "dial dial side" "ruler ruler side" "beats beats side" "view view side" "prac prac side" ". . side" "chips chips side" "adj play side";
+  column-gap: 14px; padding-block: 8px 24px;
+}
+html.wide:not(.land-other) .home:not(.focus) .home-side {
+  grid-area: side; display: flex; flex-direction: column; gap: 14px; margin-left: 26px; min-height: 0;
+}
+html.wide:not(.land-other) .home-side > * { margin: 0 !important; min-height: 0; }
+html.wide:not(.land-other) .home-side .week-card { flex: 1.5 1 0; }
+html.wide:not(.land-other) .home-side .room-card,
+html.wide:not(.land-other) .home-side .map-card { display: flex; flex: 1 1 0; }
+html.wide:not(.land-other) .home-side .rc-code { font-size: 34px; }
+html.look-console.wide:not(.land-other) .map-card { background: var(--surface); border-color: transparent; }
+html.wide:not(.land-other) .chips { margin-top: 18px; }
+html.look-console.wide:not(.land):not(.land-other) .beat .lbl { font-size: clamp(28px, 3.6vw, 64px); }
+
+/* ---------- v1.11 패드: 곡 지도 · 기록 화면을 넓게 (세로 2칸 · 가로 3칸) ---------- */
+@media (min-width: 700px) {
+  html.look-alt .song-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  html.look-alt .song-list .empty { grid-column: 1 / -1; }
+  html.look-alt .song-list .song-card { height: 100%; min-height: 118px; padding: 18px 20px; border-radius: 20px; justify-content: space-between; }
+  html.look-alt .stats-view:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-content: start; }
+  html.look-alt .stats-view > * { grid-column: 1 / -1; min-width: 0; }
+  html.look-alt .stats-view > .st-card { grid-column: auto; margin-top: 14px; }
+  html.look-alt .st-hero { padding: 24px 24px 16px; border-radius: 26px; }
+  html.look-alt .st-hero-val { font-size: 56px; }
+  html.look-alt .st-bars { height: 180px; }
+  html.look-alt .st-tiles { gap: 14px; margin-top: 14px; }
+  html.look-alt .stats-view .stat { padding: 16px 18px; }
+  html.look-alt .stats-view .stat-val { font-size: 32px; }
+}
+html.wide .song-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html.wide .stats-view:not([hidden]) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+html.wide .stats-view > .st-hero { grid-column: 1; grid-row: 2 / span 3; margin-top: 12px; display: flex; flex-direction: column; }
+html.wide .stats-view > .st-hero .st-bars { flex: 1; height: auto; min-height: 180px; }
+html.wide .stats-view > .st-tiles { grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); align-self: start; margin-top: 12px; }
+html.wide .stats-view > .st-card { grid-column: 2; margin-top: 14px; }
+html.wide .stats-view > .st-card:nth-of-type(2) { grid-row: 3; }
+html.wide .stats-view > .st-card:nth-of-type(3) { grid-row: 4; align-self: start; }
+/* 패드 가로: 설정 · 박자 같은 창은 오른쪽에서 열려 메트로놈을 가리지 않음 */
+html.wide .sheet {
+  left: auto; right: 0; top: 0; bottom: 0; width: min(500px, 44vw); max-width: none; max-height: none; margin: 0;
+  border-radius: 28px 0 0 28px; transform: translateX(105%);
+  padding-top: max(14px, var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+  padding-right: max(24px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
+}
+html.wide .sheet.open { transform: none; }
+html.wide .sheet .grab { display: none; }

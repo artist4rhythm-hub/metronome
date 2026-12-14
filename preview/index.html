@@ -182,6 +182,8 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
       <button class="chip" id="chipSound" type="button" data-k="소리">소리 · 클릭</button>
     </div>
 
+    <!-- v1.11: 오른쪽 카드 묶음 (패드 가로에서 한 칸, 그 밖에는 격자에 그대로 놓임) -->
+    <div class="home-side" id="homeSide">
     <!-- v2.0: 이번 주 연습 (누르면 기록 화면) -->
     <button class="week-card" id="weekCard" type="button">
       <span class="wk-text"><span class="wk-label">이번 주 연습</span><span class="wk-val" id="wkVal">0분</span></span>
@@ -193,6 +195,12 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
       <span class="rc-code" id="rcCode">열기</span>
       <span class="rc-sub" id="rcSub">여러 기기 박 맞추기 · 무료</span>
     </button>
+    <button class="map-card" id="songCard" type="button">
+      <span class="rc-label">곡 지도</span>
+      <span class="rc-code" id="scCount">0</span>
+      <span class="rc-sub" id="scSub">곡을 구간으로 나눠 한 번에</span>
+    </button>
+    </div>
 
     <button class="play" id="play" type="button" aria-label="재생">
       <svg class="ic-play" width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 5 L23 14 L9 23 Z" fill="currentColor"></path></svg>
@@ -640,6 +648,7 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
   <!-- v1.9.1: 가로 화면 구성 -->
   <h3>가로 화면</h3>
   <div class="view-grid land-grid" id="landGrid" role="radiogroup" aria-label="가로 화면"></div>
+  <p class="hint">아이패드를 가로로 두면 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 배치가 자동으로 쓰여요. 아래 구성은 폰 가로 화면에 적용돼요.</p>
   <p class="hint">폰 · 패드를 가로로 돌렸을 때의 화면이에요. 세로 화면은 그대로예요.</p>
 
   <h3>화면 깜빡임</h3>
