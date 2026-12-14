@@ -696,5 +696,9 @@ window.RH_EN = {"리듬 하우스 메트로놈":"Rhythm House Metronome",
 "스튜디오는 큰 숫자와 눈금자, 콘솔은 큰 타일로 보여요. 폰 · 패드 크기에 맞춰 자동으로 배치돼요.":"Studio shows a big number and a tempo ruler; Console uses large tiles. Both adapt to phone and iPad sizes.",
 "빠르기 눈금자. 좌우로 밀어 조절":"Tempo ruler. Slide left or right to adjust",
 "빠르기 1 낮추기":"Tempo down 1",
-"빠르기 1 올리기":"Tempo up 1"
+"빠르기 1 올리기":"Tempo up 1",
+"곡":" songs",
+"최근 · ":"Latest · ",
+"곡을 구간으로 나눠 한 번에":"Map songs by section, play start to end",
+"아이패드를 가로로 두면 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 배치가 자동으로 쓰여요. 아래 구성은 폰 가로 화면에 적용돼요.":"On iPad in landscape, a menu-left, metronome-center, cards-right layout is used automatically. The options below apply to phones in landscape."
 };

@@ -221,6 +221,7 @@
     r.classList.toggle('look-studio', alt && S.look === 'studio');
     r.classList.toggle('look-console', alt && S.look === 'console');
     document.querySelectorAll('[data-look]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.look === S.look)); });
+    setTimeout(function () { try { applyLand(); } catch (e) { /* 처음 불릴 때는 아직 준비 전 */ } }, 0); // 패드 가로 배치(html.wide)는 모양에 따라 달라짐
   }
   function applyTheme() {
     if (!SKINS.some(function (k) { return k[0] === S.skin; })) S.skin = 'forest';
@@ -1254,6 +1255,7 @@
       toast(RHT('연습 기록을 지웠어요'));
     });
     $('weekCard').addEventListener('click', function () { setView('log'); });
+    $('songCard').addEventListener('click', function () { const t = document.querySelector('.tab[data-view="songs"]'); if (t) t.click(); });
     $('roomCard').addEventListener('click', function () { $('btnBand').click(); });
   }
   // 홈 화면 '이번 주 연습' 카드
@@ -1732,6 +1734,19 @@
     $('bandLive').classList.toggle('ok', sy.err != null && sy.err <= 10);
   }
   // v1.11 스튜디오 (패드): 홈의 합주 방 카드
+  // v1.11: 곡 지도 카드 (패드 가로 오른쪽 칸)
+  function renderSongCard() {
+    if (!$('scCount')) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('rhm.songs.v1') || '[]') || []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list = list.filter(function (x) { return x && !x.sample; });
+    $('scCount').textContent = list.length + RHT('곡');
+    if (list.length) {
+      list.sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+      $('scSub').textContent = RHT('최근 · ') + (list[0].name || '');
+    } else $('scSub').textContent = RHT('곡을 구간으로 나눠 한 번에');
+  }
   function renderRoomCard() {
     const sy = band.sync, role = bandRole();
     if (!$('rcCode')) return;
@@ -2397,7 +2412,7 @@
     });
     document.documentElement.classList.toggle('land-other', name !== 'home');
     applyTheme();
-    if (name === 'home') { renderAll(); scheduleFit(); }
+    if (name === 'home') { renderAll(); renderSongCard(); scheduleFit(); }
     if (name === 'log') renderLog();
   }
   document.querySelectorAll('.tab[data-view]').forEach(function (t) {
@@ -2770,7 +2785,10 @@
       const el = kids[i];
       if (el.hidden) continue;
       if (el.id === 'play' && lookPanel()) continue; // 스튜디오 · 콘솔: 재생 버튼은 탭 옆 같은 줄
-      if (lookPanel() && (el.id === 'roomCard' || el.id === 'weekCard')) { if (el.id === 'weekCard' && el.offsetParent) { sum += 140; n++; } continue; } // 카드 줄: 최소 높이만
+      if (el.id === 'homeSide') { // 카드 줄: 최소 높이만 (패드 가로에서는 오른쪽 칸이라 세지 않음)
+        if (lookPanel() && !document.documentElement.classList.contains('wide') && $('weekCard').offsetParent) { sum += 140; n++; }
+        continue;
+      }
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') continue;
       sum += el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
@@ -2875,6 +2893,8 @@
   }
   window.addEventListener('resize', scheduleFit);
   applyLand();
+  renderSongCard();
+  window.addEventListener('storage', function (e) { if (e.key === 'rhm.songs.v1') renderSongCard(); });
   window.addEventListener('rh-layout', scheduleFit); // 옛 기종 도우미가 간격을 다시 넣었을 때
   window.addEventListener('orientationchange', function () { setTimeout(fitHome, 250); });
   try { new ResizeObserver(scheduleFit).observe($('viewHome')); } catch (e) { /* 옛 기종: resize로 대신 */ }
@@ -3372,8 +3392,13 @@
   function applyLand() {
     const root = document.documentElement;
     const w = window.innerWidth, h = window.innerHeight;
-    const on = w >= 560 && w > h * 1.12;
+    // v1.11: 패드 가로(넓고 높은 화면) + 스튜디오 · 콘솔 → 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 (html.wide)
+    const wide = root.classList.contains('look-alt') && w >= 1000 && h >= 600 && w > h * 1.12;
+    const wasWide = root.classList.contains('wide');
+    root.classList.toggle('wide', wide);
+    const on = !wide && w >= 560 && w > h * 1.12;
     const was = root.classList.contains('land');
+    if (wasWide !== wide) scheduleFit();
     root.classList.toggle('land', on);
     root.setAttribute('data-land', S.land || 'a');
     if (!on) root.classList.remove('land-hide', 'land-peek');
