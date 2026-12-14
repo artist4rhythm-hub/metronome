@@ -45,6 +45,9 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10 11.5 V8 M8 2.5 H12 M15.2 5.8 L16.4 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
         <span class="pr-badge" id="prBadge" hidden>연습</span>
       </button>
+      <button class="icon-btn stand-btn" id="btnStand" type="button" aria-label="보면대 모드 · 박을 크게">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M10 13 V18 M6.5 18 H13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      </button>
       <button class="icon-btn" id="btnSound" type="button" aria-label="소리 설정">
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8 H6 L10 4.5 V15.5 L6 12 H3 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M13 7.5 C14.5 9 14.5 11 13 12.5 M15.5 5.5 C18 8 18 12 15.5 14.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
       </button>
@@ -602,6 +605,8 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
 
   <button class="pro-entry" type="button" data-open-pro><span><b>프로 평생 이용권</b><small>한 번 사면 평생 · 가족 공유</small></span><span class="pro-entry-go" aria-hidden="true">›</span></button>
 
+  <button class="set-link" type="button" id="openStand">보면대 모드 <small>박 번호를 화면 가득 크게 · 무대 · 레슨용</small></button>
+
   <h3>색상 테마</h3>
   <div class="skin-grid" id="skinGrid" role="radiogroup" aria-label="색상 테마"></div>
   <p class="hint" id="proNote" hidden>PRO 테마는 시범 기간 동안 모두 무료로 열어 두었어요.</p>
@@ -701,6 +706,19 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <!--APP-END-->
+<!-- v2.0 보면대 모드: 박 번호를 화면 가득 -->
+<div class="stand" id="stand" role="dialog" aria-modal="true" aria-label="보면대 모드" hidden>
+  <div class="sd-top"><span id="standInfo">보면대 모드 · 화면 꺼짐 방지</span><button class="sd-close" id="standClose" type="button">닫기</button></div>
+  <div class="sd-tiles" id="standTiles"></div>
+  <div class="sd-ctl">
+    <div class="sd-bpm"><b id="standBpm">96</b><span id="standMeta">BPM<br>4/4</span></div>
+    <span class="sd-gap"></span>
+    <button class="sd-round" id="standMinus" type="button" aria-label="빠르기 1 낮추기">−</button>
+    <button class="sd-round" id="standPlus" type="button" aria-label="빠르기 1 올리기">+</button>
+    <button class="sd-play" id="standPlay" type="button">시작</button>
+  </div>
+</div>
+
 <script src="js/legacy.js"></script>
 <script src="js/i18n-en.js"></script>
 <script src="js/i18n.js"></script>

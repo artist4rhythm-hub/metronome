@@ -1878,3 +1878,52 @@ html.pro-open .pro-entry, html.is-pro .pro-entry .pro-entry-go { display: none; 
 html.is-pro .pro-buy { display: none; }
 .pro-restore { width: 100%; margin-top: 8px; height: 44px; border: 0; background: transparent; color: var(--quiet); font-size: 14px; text-decoration: underline; cursor: pointer; }
 .pro-state { text-align: center; margin: 6px 0 0; font-weight: 700; }
+
+/* ==========================================================================
+   v2.0 보면대 모드 (패드 시안 B): 박 번호를 화면 가득 · 어두운 무대용
+   ========================================================================== */
+.stand-btn { display: none; }
+@media (min-width: 700px) { .stand-btn { display: inline-flex; } }
+.set-link {
+  width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 4px 0 6px;
+  padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font-size: 15px; font-weight: 700; text-align: left; cursor: pointer;
+}
+.set-link small { font-weight: 400; color: var(--quiet); font-size: 12.5px; }
+.stand {
+  position: fixed; inset: 0; z-index: 90; background: #101418; color: #EEF2F0;
+  display: flex; flex-direction: column; gap: clamp(12px, 3vh, 28px);
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+.stand[hidden] { display: none; }
+.sd-top { display: flex; justify-content: space-between; align-items: center; font-size: clamp(14px, 2vw, 18px); color: #9DB3A8; }
+.sd-close { border: 0; border-radius: 999px; padding: 10px 18px; background: #182024; color: #EEF2F0; font-size: 15px; font-weight: 700; cursor: pointer; }
+.sd-tiles {
+  flex: 1; min-height: 0; display: grid; gap: clamp(8px, 1.6vw, 20px);
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr));
+  container-type: size;
+}
+.sd-tile {
+  border-radius: clamp(14px, 2.4vw, 28px); background: #182024; color: #3A4542;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-num); font-weight: 700; line-height: 1;
+  font-size: min(calc(100cqh / var(--rows, 1) * 0.62), calc(100cqw / var(--cols, 4) * 0.7));
+  transition: background-color .06s linear, color .06s linear;
+}
+.sd-tile.off { background: transparent; box-shadow: inset 0 0 0 3px #182024; }
+.sd-tile.now { background: #7FC4A0; color: #0E1A14; }
+.sd-tile:first-child.now { background: #F08C4A; color: #1A0A02; }
+.sd-ctl { display: flex; align-items: center; gap: clamp(10px, 2vw, 22px); }
+.sd-bpm { display: flex; align-items: center; gap: 14px; }
+.sd-bpm b { font-family: var(--font-num); font-size: clamp(48px, 8vw, 88px); line-height: 1; }
+.sd-bpm span { font-size: clamp(13px, 1.6vw, 18px); color: #9DB3A8; line-height: 1.5; }
+.sd-gap { flex: 1; }
+.sd-round { width: clamp(56px, 8vw, 92px); height: clamp(56px, 8vw, 92px); border-radius: 50%; border: 0; background: #182024; color: #EEF2F0; font-size: clamp(28px, 3.4vw, 40px); cursor: pointer; touch-action: none; }
+.sd-play { min-width: clamp(110px, 16vw, 200px); height: clamp(56px, 8vw, 92px); border-radius: 999px; border: 0; background: #F08C4A; color: #1A0A02; font-size: clamp(18px, 2.2vw, 24px); font-weight: 700; cursor: pointer; }
+.sd-play.on { background: #7FC4A0; color: #0E1A14; }
+@media (max-width: 600px) and (orientation: portrait) {
+  .sd-ctl { flex-wrap: wrap; }
+  .sd-gap { display: none; }
+  .sd-bpm { flex: 1 1 100%; }
+  .sd-play { flex: 1; }
+}

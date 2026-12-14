@@ -679,5 +679,11 @@ window.RH_EN = {"리듬 하우스 메트로놈":"Rhythm House Metronome",
 "구입하지 못했어요. 잠시 뒤 다시 해 주세요":"The purchase didn't go through. Please try again shortly",
 "프로를 다시 열었어요":"Pro restored",
 "이 Apple 계정에는 구입 기록이 없어요":"No purchase found for this Apple Account",
-"구입 내역을 불러오지 못했어요":"Couldn't load your purchases"
+"구입 내역을 불러오지 못했어요":"Couldn't load your purchases",
+"보면대 모드 · 박을 크게":"Stand mode · big beats",
+"보면대 모드 · 화면 꺼짐 방지":"Stand mode · screen stays on",
+"보면대 모드":"Stand mode",
+"박 번호를 화면 가득 크게 · 무대 · 레슨용":"Full-screen beat numbers for stage and lessons",
+"시작":"Start",
+"정지":"Stop"
 };

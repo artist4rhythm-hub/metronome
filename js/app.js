@@ -2143,6 +2143,65 @@
     window.addEventListener('hashchange', checkJoin);
   }
 
+  /* ---------- v2.0 보면대 모드: 박 번호를 화면 가득 (패드 · 무대 · 레슨) ---------- */
+  let standOpen = false, standT = 0, standNow = -1;
+  function standBuild() {
+    const box = $('standTiles');
+    const n = Math.max(1, S.beats);
+    box.innerHTML = '';
+    // 가로: 한 줄(4박까지) · 두 줄 · 세 줄 / 세로: 두 칸씩(4박까지) · 세 칸씩
+    const tall = window.innerHeight > window.innerWidth * 1.1;
+    const cols = tall ? (n <= 4 ? Math.min(n, 2) : 3) : (n <= 4 ? n : n <= 8 ? Math.ceil(n / 2) : Math.ceil(n / 3));
+    box.style.setProperty('--cols', String(cols));
+    box.style.setProperty('--rows', String(Math.ceil(n / cols)));
+    for (let i = 0; i < n; i++) {
+      const t = document.createElement('div');
+      t.className = 'sd-tile' + ((S.accents[i] || 0) === 0 ? ' off' : '');
+      t.textContent = String(i + 1);
+      box.appendChild(t);
+    }
+    standNow = -1;
+  }
+  function standSync() {
+    $('standBpm').textContent = String(S.bpm);
+    $('standMeta').innerHTML = 'BPM<br>' + S.beats + '/' + S.unit;
+    $('standPlay').textContent = engine.playing ? RHT('정지') : RHT('시작');
+    $('standPlay').classList.toggle('on', engine.playing);
+    if ($('standTiles').children.length !== Math.max(1, S.beats)) standBuild();
+    if (!engine.playing && standNow >= 0) { const o = $('standTiles').children[standNow]; if (o) o.classList.remove('now'); standNow = -1; }
+  }
+  function standBeat(p) {
+    const tiles = $('standTiles').children;
+    if (standNow >= 0 && tiles[standNow]) tiles[standNow].classList.remove('now');
+    const t = tiles[p];
+    if (t) { t.classList.add('now'); standNow = p; }
+  }
+  function openStand() {
+    closeSheet(true);
+    standBuild(); standSync();
+    $('stand').hidden = false;
+    standOpen = true;
+    document.documentElement.classList.add('stand-on');
+    clearInterval(standT); standT = setInterval(standSync, 250);
+    requestWake();
+    $('standClose').focus({ preventScroll: true });
+  }
+  function closeStand() {
+    $('stand').hidden = true;
+    standOpen = false;
+    document.documentElement.classList.remove('stand-on');
+    clearInterval(standT);
+    if (!engine.playing) releaseWake();
+  }
+  window.addEventListener('resize', function () { if (standOpen) { standBuild(); } });
+  $('btnStand').addEventListener('click', openStand);
+  $('openStand').addEventListener('click', openStand);
+  $('standClose').addEventListener('click', closeStand);
+  $('standPlay').addEventListener('click', function () { $('play').click(); setTimeout(standSync, 60); });
+  hold($('standMinus'), -1);
+  hold($('standPlus'), 1);
+  document.addEventListener('keydown', function (e) { if (standOpen && e.key === 'Escape') closeStand(); });
+
   /* ---------- v2.0 프로 구매 화면 ---------- */
   let proPrice = '';
   function showPaywall(reason) {
@@ -2492,10 +2551,12 @@
       }
     }
     if (ev.barIndex != null) {
+      if (standOpen && ev.pulse != null) standBeat(ev.pulse);
       if (window.RH.onProgramBeat) window.RH.onProgramBeat(ev);
       flashAndVibrate(ev);
       return;
     }
+    if (standOpen) standBeat(ev.pulse);
     const el = $('beats').children[ev.pulse];
     if (nowEl && nowEl !== el) nowEl.classList.remove('now');
     if (el) { el.classList.add('now'); nowEl = el; }
