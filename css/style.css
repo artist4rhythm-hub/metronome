@@ -1849,3 +1849,32 @@ html.look-panel.fit-tight:not(.land):not(.land-other) .chip { min-height: 44px; 
 @media (min-height: 900px) {
   html.look-panel:not(.land):not(.land-other) .home:not(.focus) { align-content: flex-start; row-gap: 28px; padding-top: 10px; }
 }
+
+/* ==========================================================================
+   v2.0 프로 평생 이용권 (구매 화면 · 설정 입구)
+   ========================================================================== */
+html.pro-open .pro-entry, html.is-pro .pro-entry .pro-entry-go { display: none; }
+.pro-entry {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 8px;
+  padding: 14px 16px; border-radius: 18px; border: 0; background: var(--pnl); color: var(--pnl-ink); text-align: left; cursor: pointer;
+}
+.pro-entry b { display: block; font-size: 16px; }
+.pro-entry small { display: block; font-size: 12.5px; color: var(--pnl-quiet); margin-top: 2px; }
+.pro-entry-go { font-size: 26px; line-height: 1; }
+.pro-why { margin: 4px 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--chip); font-size: 14px; }
+.pro-hero { background: var(--pnl); color: var(--pnl-ink); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.pro-badge { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-on, #fff); }
+.pro-price { display: flex; align-items: baseline; gap: 10px; }
+.pro-price b { font-family: var(--font-num); font-size: 40px; }
+.pro-price s { color: var(--pnl-quiet); font-size: 16px; }
+.pro-note { margin: 0; font-size: 13px; color: var(--pnl-quiet); line-height: 1.5; }
+.pro-list { list-style: none; margin: 14px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pro-list li { display: flex; flex-direction: column; gap: 2px; padding-left: 26px; position: relative; }
+.pro-list li::before { content: "✓"; position: absolute; left: 4px; top: 0; color: var(--accent); font-weight: 800; }
+.pro-list b { font-size: 15px; }
+.pro-list span { font-size: 13px; color: var(--quiet); }
+.pro-buy { width: 100%; height: 56px; border: 0; border-radius: 18px; background: var(--accent); color: var(--accent-on, #fff); font-size: 18px; font-weight: 700; cursor: pointer; }
+.pro-buy:disabled { opacity: .6; }
+html.is-pro .pro-buy { display: none; }
+.pro-restore { width: 100%; margin-top: 8px; height: 44px; border: 0; background: transparent; color: var(--quiet); font-size: 14px; text-decoration: underline; cursor: pointer; }
+.pro-state { text-align: center; margin: 6px 0 0; font-weight: 700; }

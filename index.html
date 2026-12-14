@@ -600,6 +600,8 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
     <span class="ac-link">업데이트 내역 ›</span>
   </button>
 
+  <button class="pro-entry" type="button" data-open-pro><span><b>프로 평생 이용권</b><small>한 번 사면 평생 · 가족 공유</small></span><span class="pro-entry-go" aria-hidden="true">›</span></button>
+
   <h3>색상 테마</h3>
   <div class="skin-grid" id="skinGrid" role="radiogroup" aria-label="색상 테마"></div>
   <p class="hint" id="proNote" hidden>PRO 테마는 시범 기간 동안 모두 무료로 열어 두었어요.</p>
@@ -659,6 +661,27 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
 </section>
 
 <!-- v1.7.0: 업데이트 소식 · 내역 -->
+<!-- v2.0 프로 평생 이용권 -->
+<section class="sheet pro-sheet" id="sheetPro" role="dialog" aria-modal="true" aria-labelledby="proTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="proTitle">프로 평생 이용권</h2><button class="done" type="button" data-close>닫기</button></div>
+  <p class="pro-why" id="proWhy" hidden></p>
+  <div class="pro-hero">
+    <span class="pro-badge">한 번 사면 평생</span>
+    <div class="pro-price"><b id="proPrice">₩2,900</b><s id="proWas">₩9,900</s></div>
+    <p class="pro-note">구독이 아니에요. 같은 Apple 계정의 아이폰 · 아이패드 · 애플워치와 가족 공유까지 함께 열려요.</p>
+  </div>
+  <ul class="pro-list">
+    <li><b>전체 기간 연습 기록</b><span>30일 넘은 기록과 주간 · 월간 흐름을 모두 봐요</span></li>
+    <li><b>합주 방 저장</b><span>화요 레슨 · 주일 예배팀처럼 이름 붙여 두고 언제든 다시 열어요</span></li>
+    <li><b>나만의 소리 테마</b><span>박마다 소리를 고르고 내 소리를 가져와 테마로 저장해요</span></li>
+    <li><b>프로 색 테마 · 박 보기</b><span>바다 · 노을 · 무대 등 모든 테마와 보기</span></li>
+  </ul>
+  <button class="pro-buy" id="proBuy" type="button">프로 열기</button>
+  <button class="pro-restore" id="proRestore" type="button">구입 복원</button>
+  <p class="pro-state" id="proState"></p>
+</section>
+
 <section class="sheet" id="sheetNews" role="dialog" aria-modal="true" aria-labelledby="newsTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-head"><h2 id="newsTitle">업데이트 소식</h2><button class="done" type="button" data-close>확인</button></div>

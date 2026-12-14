@@ -181,9 +181,27 @@
   /* ---------- 색상 테마: skin(8가지) × mode(밝게 · 어둡게) ---------- */
   // [id, 이름, 설명, 프로, 밝게 견본[bg, surface, brand, accent, ink, dot, brandInk], 어둡게 견본]
   const SKINS = [["forest", RHT("숲"), RHT("짙은 녹색 · 기본"), false, ["#F6F7F4", "#FFFFFF", "#123B2A", "#E8590C", "#14231B", "#C3CCC6", "#FFFFFF"], ["#101418", "#182024", "#7FC4A0", "#F08C4A", "#EEF2F0", "#3A4542", "#0E1A14"]], ["contrast", RHT("고대비"), RHT("가장 또렷하게 · 시력 배려"), false, ["#FFFFFF", "#FFFFFF", "#000000", "#0040C1", "#000000", "#8F8F8F", "#FFFFFF"], ["#000000", "#0B0B0B", "#FFE500", "#00E1FF", "#FFFFFF", "#6E6E6E", "#000000"]], ["ocean", RHT("바다"), RHT("네이비 · 산호"), true, ["#EAF2F9", "#FFFFFF", "#0B3D66", "#E0482F", "#0F1E2E", "#BFCAD5", "#FFFFFF"], ["#0B1420", "#13202E", "#6FB7E8", "#FF7A62", "#EAF1F8", "#33465C", "#06182A"]], ["sunset", RHT("노을"), RHT("자주 · 주황"), true, ["#FCEEE6", "#FFFAF7", "#6A1F45", "#E4572E", "#2A1712", "#DCC7BB", "#FFFFFF"], ["#1A1012", "#24171A", "#F2A07B", "#FF8A5C", "#F8ECE8", "#4A3436", "#2A0F08"]], ["classic", RHT("클래식"), RHT("호두나무 · 황동"), true, ["#F7F1E8", "#FFFDF8", "#4A2C17", "#A86A12", "#241A12", "#D3C3AE", "#F7E7C6"], ["#15100B", "#1F1811", "#D9A84E", "#E07B39", "#F5ECDD", "#45382A", "#1E1407"]], ["stage", RHT("무대"), RHT("검정 · 네온 · 공연용"), true, ["#EEEEF6", "#FFFFFF", "#1E1E2C", "#D6006A", "#12121A", "#C6C6D3", "#D4FF5A"], ["#07070B", "#121219", "#C8FF3D", "#FF3D8B", "#F4F4FA", "#34344A", "#0A0F00"]], ["ink", RHT("먹"), RHT("흑백 · 붉은 점"), true, ["#F5F5F3", "#FFFFFF", "#1A1A1A", "#D32F2F", "#111111", "#C4C4BF", "#FFFFFF"], ["#0E0E0E", "#181818", "#EDEDEA", "#FF5A4F", "#F0F0EE", "#3C3C3A", "#111111"]], ["blossom", RHT("벚꽃"), RHT("분홍 · 청록 · 어린 학생용"), true, ["#FFF6F8", "#FFFFFF", "#9D2B5B", "#0B7C7C", "#2B1420", "#E7C6D2", "#FFFFFF"], ["#1A0F15", "#24161E", "#F59BBE", "#4FD1C5", "#FBEFF4", "#4C3441", "#2B0A18"]]];
-  const PRO_OPEN = true; // 시범 기간: 프로 테마도 모두 열어 둠
-  // 무료로 모두 열어 둔 동안에는 PRO 표시를 숨김 (앱 심사: 아직 없는 유료 기능을 암시하지 않도록)
-  document.documentElement.classList.toggle('pro-open', PRO_OPEN);
+  /* ---------- v2.0 프로 평생 이용권 ----------
+     앱: Apple 앱 내 구입(비소모품, 가족 공유). 웹 · 결제 플러그인이 없는 옛 앱: 무료 체험 창구라 모두 열어 둠 */
+  const PRO_ID = 'com.artist4rhythm.metronome.pro.lifetime';
+  const PRO_KEY = 'rhm.pro.v1';
+  const STORE = PLUG.RHStore || null;
+  let proOwned = false;
+  try { proOwned = localStorage.getItem(PRO_KEY) === '1'; } catch (e) { /* 무시 */ }
+  function isPro() { return !STORE || proOwned; }
+  function setProOwned(v) {
+    proOwned = !!v;
+    try { localStorage.setItem(PRO_KEY, proOwned ? '1' : '0'); } catch (e) { /* 무시 */ }
+    applyPro();
+  }
+  function applyPro() {
+    // 결제가 없는 곳(웹)에서는 PRO 표시를 숨김
+    document.documentElement.classList.toggle('pro-open', !STORE);
+    document.documentElement.classList.toggle('is-pro', isPro());
+    const st = document.getElementById('proState');
+    if (st) st.textContent = isPro() ? RHT('프로 사용 중이에요. 고마워요!') : '';
+  }
+  applyPro();
   const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function resolvedMode() {
     if (S.appearance === 'light' || S.appearance === 'dark') return S.appearance;
@@ -853,7 +871,7 @@
       b.appendChild(ds);
       b.setAttribute('aria-label', k[1] + RHT(' 테마, ') + k[2] + (k[3] ? RHT(', 프로') : ''));
       b.addEventListener('click', function () {
-        if (k[3] && !PRO_OPEN) { toast(RHT('프로 테마예요')); return; }
+        if (k[3] && !isPro()) { showPaywall('theme'); return; }
         S.skin = k[0];
         applyTheme();
         renderSkins();
@@ -1195,7 +1213,7 @@
   function buildLog() {
     document.querySelectorAll('[data-strange]').forEach(function (b) {
       b.addEventListener('click', function () {
-        if (b.dataset.strange === 'all' && !PRO_OPEN) { toast(RHT('전체 기간 기록은 프로에서 볼 수 있어요')); return; }
+        if (b.dataset.strange === 'all' && !isPro()) { showPaywall('stats'); return; }
         stRange = b.dataset.strange; renderLog();
       });
     });
@@ -2124,6 +2142,48 @@
     window.addEventListener('hashchange', checkPreset);
     window.addEventListener('hashchange', checkJoin);
   }
+
+  /* ---------- v2.0 프로 구매 화면 ---------- */
+  let proPrice = '';
+  function showPaywall(reason) {
+    const why = { theme: RHT('이 색 테마는 프로에서 쓸 수 있어요'), view: RHT('이 박 보기는 프로에서 쓸 수 있어요'), stats: RHT('30일보다 오래된 기록은 프로에서 볼 수 있어요. 기록은 지우지 않고 계속 쌓여 있어요.'), rooms: RHT('합주 방 저장은 프로에서 쓸 수 있어요') }[reason] || '';
+    $('proWhy').textContent = why;
+    $('proWhy').hidden = !why;
+    showSheet('sheetPro');
+    loadProProduct();
+  }
+  async function loadProProduct() {
+    if (!STORE || proPrice) return;
+    try {
+      const r = await STORE.getProduct({ id: PRO_ID });
+      if (r && r.price) { proPrice = r.price; $('proPrice').textContent = r.price; }
+    } catch (e) { /* 가격은 기본 표시 그대로 */ }
+  }
+  async function buyPro() {
+    if (!STORE) { toast(RHT('앱에서 구입할 수 있어요')); return; }
+    const btn = $('proBuy');
+    btn.disabled = true;
+    try {
+      const r = await STORE.purchase({ id: PRO_ID });
+      if (r && r.owned) { setProOwned(true); closeSheet(); toast(RHT('프로가 열렸어요. 고마워요!')); }
+      else if (r && r.pending) toast(RHT('구입 승인을 기다리고 있어요'));
+    } catch (e) { toast(RHT('구입하지 못했어요. 잠시 뒤 다시 해 주세요')); }
+    btn.disabled = false;
+  }
+  async function restorePro(quiet) {
+    if (!STORE) return;
+    try {
+      const r = await STORE.restore();
+      const owned = !!(r && r.owned && r.owned.indexOf(PRO_ID) >= 0);
+      setProOwned(owned);
+      if (!quiet) toast(owned ? RHT('프로를 다시 열었어요') : RHT('이 Apple 계정에는 구입 기록이 없어요'));
+      if (owned && !quiet) closeSheet();
+    } catch (e) { if (!quiet) toast(RHT('구입 내역을 불러오지 못했어요')); }
+  }
+  $('proBuy').addEventListener('click', buyPro);
+  $('proRestore').addEventListener('click', function () { restorePro(false); });
+  document.querySelectorAll('[data-open-pro]').forEach(function (b) { b.addEventListener('click', function () { showPaywall(''); }); });
+  if (STORE) setTimeout(function () { restorePro(true); }, 1500); // 다른 기기 · 가족 공유 · 환불 반영
 
   /* ---------- 시트 열고 닫기 ---------- */
   let openSheet = null, lastFocus = null;
@@ -3362,7 +3422,7 @@
       b.appendChild(ds);
       b.setAttribute('aria-label', v[1] + RHT(' 보기, ') + v[2] + (v[3] ? RHT(', 프로') : ''));
       b.addEventListener('click', function () {
-        if (v[3] && !PRO_OPEN) { toast(RHT('프로 보기예요')); return; }
+        if (v[3] && !isPro()) { showPaywall('view'); return; }
         S.viewMode = v[0];
         renderScreenSheet();
         renderViewMode();
