@@ -1883,7 +1883,7 @@ html.is-pro .pro-buy { display: none; }
    v2.0 보면대 모드 (패드 시안 B): 박 번호를 화면 가득 · 어두운 무대용
    ========================================================================== */
 .stand-btn { display: none; }
-@media (min-width: 700px) { .stand-btn { display: inline-flex; } }
+@media (min-width: 700px) and (min-height: 600px) { .stand-btn { display: inline-flex; } } /* 패드만 (폰 가로에서는 위쪽 버튼이 넘침) */
 .set-link {
   width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 4px 0 6px;
   padding: 12px 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
@@ -1943,7 +1943,7 @@ html.look-alt:not(.land):not(.land-other) .home:not(.focus) {
 }
 html.look-alt:not(.land):not(.land-other) :where(.home:not(.focus) > *) { margin: 0; }
 /* 폭: 폰은 좌우 20px, 패드는 화면을 넓게 씀 (예전 520px 기둥 없앰) */
-html.look-alt :is(.top, .home, .view, .tabs-inner) { padding-left: max(20px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px))); padding-right: max(20px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))); }
+html.look-alt:not(.land) :is(.top, .home, .view, .tabs-inner) { padding-left: max(20px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px))); padding-right: max(20px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))); }
 @media (min-width: 700px) {
   html.look-alt:not(.land) :is(.top, .home, .view, .tabs-inner) { max-width: 1000px; padding-left: 44px; padding-right: 44px; }
 }
@@ -2254,4 +2254,17 @@ html.ui-simple.wide .home.simple :is(#minus, #plus, #tap, .play)::after { font-s
 @media (max-height: 500px) {
   html.ui-simple.wide .tab { min-height: 56px; font-size: 11px; }
   html.ui-simple.wide .tabs-inner { gap: 2px; }
+}
+
+/* 폰 가로: 박자 · 분할 · 소리 칩이 잘리지 않게 촘촘히 */
+@media (max-height: 500px) {
+  html.land .chips { gap: 6px; }
+  html.land .chip { padding: 0 10px; font-size: 13px; gap: 4px; }
+  html.land .chip .note-icon { height: 22px; }
+}
+/* 좁은 폰 가로 (13 mini · SE): 위쪽 버튼을 조금 작게 해서 시계와 겹치지 않게 */
+@media (max-height: 500px) and (max-width: 840px) {
+  html.land .top-actions { gap: 5px; }
+  html.land .top .icon-btn { width: 40px; height: 40px; }
+  html.land .top .logo { display: none; }
 }

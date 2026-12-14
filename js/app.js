@@ -558,7 +558,8 @@
   }
   function renderChips() {
     const oddGroup = S.grouping && S.grouping.some(function (g) { return g !== S.grouping[0]; });
-    $('chipMeter').textContent = S.beats + '/' + S.unit + (oddGroup ? ' · ' + S.grouping.join('+') : RHT(' 박자'));
+    const shortChip = document.documentElement.classList.contains('land') && innerHeight < 500; // 폰 가로: '4/4'만
+    $('chipMeter').textContent = S.beats + '/' + S.unit + (oddGroup ? ' · ' + S.grouping.join('+') : (shortChip ? '' : RHT(' 박자')));
     $('chipMeter').setAttribute('aria-label', RHT('박자 ') + S.beats + '/' + S.unit + (S.grouping ? RHT(', 묶음 ') + S.grouping.join('+') : ''));
     const sd = SUBDIVS.find(function (x) { return x[0] === S.subdiv; }) || SUBDIVS[0];
     const cs = $('chipSub');
@@ -3411,6 +3412,7 @@
     const on = !wide && w >= 560 && w > h * 1.12;
     const was = root.classList.contains('land');
     if (wasWide !== wide) scheduleFit();
+    setTimeout(function () { try { renderChips(); } catch (e) { /* 준비 전 */ } }, 0); // 폰 가로에서는 박자 칩을 짧게
     root.classList.toggle('land', on);
     root.setAttribute('data-land', S.land || 'a');
     if (!on) root.classList.remove('land-hide', 'land-peek');
