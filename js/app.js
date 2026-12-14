@@ -2173,7 +2173,7 @@
   async function restorePro(quiet) {
     if (!STORE) return;
     try {
-      const r = await STORE.restore();
+      const r = await STORE.restore({ sync: !quiet });
       const owned = !!(r && r.owned && r.owned.indexOf(PRO_ID) >= 0);
       setProOwned(owned);
       if (!quiet) toast(owned ? RHT('프로를 다시 열었어요') : RHT('이 Apple 계정에는 구입 기록이 없어요'));
