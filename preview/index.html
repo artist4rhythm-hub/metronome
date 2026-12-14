@@ -169,11 +169,11 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
     <div class="beats" id="beats" role="group" aria-label="박마다 세기. 누를 때마다 강, 보통, 약, 끄기로 바뀝니다"></div>
 
     <div class="adjust">
-      <button class="round" id="minus" type="button" aria-label="빠르기 1 낮추기, 길게 누르면 계속">−</button>
-      <button class="tap" id="tap" type="button" aria-label="탭 템포. 좌우로 밀면 빠르기 조절">
+      <button class="round" id="minus" type="button" data-sub="1 느리게" aria-label="빠르기 1 낮추기, 길게 누르면 계속">−</button>
+      <button class="tap" id="tap" type="button" data-sub="두드려 맞추기" aria-label="탭 템포. 좌우로 밀면 빠르기 조절">
         <span class="tap-arrow" aria-hidden="true">‹</span><span class="tap-label" id="tapLabel">탭</span><span class="tap-arrow" aria-hidden="true">›</span>
       </button>
-      <button class="round" id="plus" type="button" aria-label="빠르기 1 올리기, 길게 누르면 계속">+</button>
+      <button class="round" id="plus" type="button" data-sub="1 빠르게" aria-label="빠르기 1 올리기, 길게 누르면 계속">+</button>
     </div>
 
     <div class="chips">
@@ -202,7 +202,7 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
     </button>
     </div>
 
-    <button class="play" id="play" type="button" aria-label="재생">
+    <button class="play" id="play" type="button" data-sub="재생" data-sub2="멈춤" aria-label="재생">
       <svg class="ic-play" width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 5 L23 14 L9 23 Z" fill="currentColor"></path></svg>
       <svg class="ic-stop" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="5" y="5" width="16" height="16" rx="3" fill="currentColor"></rect></svg>
     </button>

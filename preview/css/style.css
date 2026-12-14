@@ -2191,3 +2191,67 @@ html.wide .sheet {
 }
 html.wide .sheet.open { transform: none; }
 html.wide .sheet .grab { display: none; }
+
+/* ==========================================================================
+   v1.11 심플 모드 — 박 원 + 큰 네 칸 버튼 (− · + · 탭 · 재생)
+   세로: 위 원, 아래 2×2 칸 / 가로(폰 · 패드): 왼쪽 메뉴 · 왼쪽 원 · 오른쪽 2×2 칸
+   ========================================================================== */
+html.ui-simple:not(.land) .home.simple:not(.focus) {
+  --th: clamp(78px, calc((100cqh - 100cqw - 120px) / 2), 150px); --g: 12px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) var(--th) var(--th);
+  grid-template-areas: "ring ring" "minus plus" "tap play";
+  gap: var(--g); align-items: stretch; justify-items: stretch;
+  padding: 6px max(20px, var(--safe-area-inset-left, env(safe-area-inset-left, 0px))) 16px max(20px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px)));
+  container-type: size;
+}
+html.ui-simple:not(.land) .home.simple:not(.focus) > * { margin: 0; }
+html.ui-simple:not(.land) .home.simple .adjust { display: contents; }
+html.ui-simple:not(.land) .home.simple .sring {
+  grid-area: ring; align-self: center; justify-self: center;
+  --sr: max(120px, min(100cqw, 100cqh - 2 * var(--th) - 2 * var(--g) - 24px, 760px));
+}
+html.ui-simple:not(.land) .home.simple #minus { grid-area: minus; }
+html.ui-simple:not(.land) .home.simple #plus { grid-area: plus; }
+html.ui-simple:not(.land) .home.simple #tap { grid-area: tap; }
+html.ui-simple:not(.land) .home.simple .play { grid-area: play; }
+html.ui-simple:not(.land) .home.simple :is(#minus, #plus, #tap, .play) {
+  width: auto; height: auto; min-width: 0; min-height: 0; border-radius: 22px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px;
+}
+html.ui-simple:not(.land) .home.simple :is(#minus, #plus) { font-size: clamp(30px, 4.6cqh, 48px); background: transparent; }
+html.ui-simple:not(.land) .home.simple #tap { background: transparent; font-size: clamp(18px, 2.6cqh, 26px); cursor: pointer; }
+html.ui-simple:not(.land) .home.simple #tap .tap-arrow { display: none; }
+html.ui-simple:not(.land) .home.simple .play svg { width: clamp(30px, 4.6cqh, 48px); height: auto; }
+html.ui-simple:not(.land) .home.simple :is(#minus, #plus, #tap, .play)::after {
+  content: attr(data-sub); font-size: clamp(12px, 1.5cqh, 16px); font-weight: 500; color: var(--quiet); line-height: 1.2;
+}
+html.ui-simple:not(.land) .home.simple :is(#play)::after { color: inherit; opacity: .8; }
+html.ui-simple:not(.land) .home.simple :is(#play.playing)::after { content: attr(data-sub2); }
+
+/* 패드 세로: 폭을 넓게 */
+@media (min-width: 700px) {
+  html.ui-simple:not(.land):not(.wide) :is(.top, .home, .view, .tabs-inner) { max-width: 1000px; padding-left: 44px; padding-right: 44px; }
+  html.ui-simple:not(.land) .home.simple:not(.focus) { --g: 16px; padding-left: 44px; padding-right: 44px; padding-bottom: 22px; }
+  html.ui-simple:not(.land) .home.simple :is(#minus, #plus, #tap, .play) { border-radius: 28px; }
+}
+/* 가로 (html.wide 틀: 왼쪽 메뉴 띠) */
+html.ui-simple.wide .home.simple:not(.focus) {
+  --th: 1fr; --g: 14px;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "ring minus plus" "ring tap play";
+  column-gap: var(--g); padding: 8px max(28px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))) 20px 28px !important;
+  max-width: none !important;
+}
+html.ui-simple.wide .home.simple .sring { --sr: max(120px, min(100cqw * .52 - 20px, 100cqh - 16px, 720px)); }
+html.ui-simple.wide :is(.top, .view) { max-width: none !important; padding-left: 28px !important; padding-right: max(28px, var(--safe-area-inset-right, env(safe-area-inset-right, 0px))) !important; }
+html.ui-simple.wide .top { padding-block: 10px 0; }
+html.ui-simple.wide .home.simple :is(#minus, #plus) { font-size: clamp(30px, 7cqh, 56px); }
+html.ui-simple.wide .home.simple #tap { font-size: clamp(18px, 4cqh, 28px); }
+html.ui-simple.wide .home.simple .play svg { width: clamp(30px, 7cqh, 56px); }
+html.ui-simple.wide .home.simple :is(#minus, #plus, #tap, .play)::after { font-size: clamp(12px, 2.4cqh, 16px); }
+@media (max-height: 500px) {
+  html.ui-simple.wide .tab { min-height: 56px; font-size: 11px; }
+  html.ui-simple.wide .tabs-inner { gap: 2px; }
+}

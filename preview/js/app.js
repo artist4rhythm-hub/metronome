@@ -243,6 +243,8 @@
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   })();
   ['chipMeter', 'chipSub', 'chipSound'].forEach(function (id) { const c = $(id); if (c) c.setAttribute('data-k', RHT(c.getAttribute('data-k'))); });
+  // v1.11 심플: 큰 네 칸 버튼의 작은 설명
+  ['minus', 'plus', 'tap', 'play'].forEach(function (id) { const c = $(id); if (!c) return; ['data-sub', 'data-sub2'].forEach(function (k) { if (c.getAttribute(k)) c.setAttribute(k, RHT(c.getAttribute(k))); }); });
   applyLook();
   applyTheme();
   if (darkMQ) {
@@ -2806,6 +2808,14 @@
     if (!document.documentElement.classList.contains('land') && !home.clientHeight) return;
     if (home.classList.contains('focus')) { home.style.setProperty('--fit', '1'); $('app').style.removeProperty('--pnl-h'); return; }
     const root = document.documentElement;
+    // v1.11 심플: 원 · 네 칸 버튼 크기는 CSS가 화면에 맞춰 정함
+    if (home.classList.contains('simple')) {
+      root.classList.remove('fit-tight');
+      home.classList.remove('no-view', 'scroll', 'tightish');
+      home.style.setProperty('--fit', '1');
+      svgMins();
+      return;
+    }
     // v1.9.1 가로 화면: 크기는 CSS가 화면에 맞춰 정함 (세로용 맞춤 계산은 쉼)
     if (root.classList.contains('land')) {
       root.classList.remove('fit-tight');
@@ -2956,6 +2966,7 @@
     const simple = S.ui === 'simple';
     const home = $('viewHome');
     home.classList.toggle('simple', simple);
+    document.documentElement.classList.toggle('ui-simple', simple);
     $('sring').hidden = !simple;
     document.querySelectorAll('[data-ui]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ui === S.ui)); });
     // 심플에서는 합주 버튼을 숨김 (합주 중이면 그대로 보임)
@@ -3393,7 +3404,8 @@
     const root = document.documentElement;
     const w = window.innerWidth, h = window.innerHeight;
     // v1.11: 패드 가로(넓고 높은 화면) + 스튜디오 · 콘솔 → 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 (html.wide)
-    const wide = root.classList.contains('look-alt') && w >= 1000 && h >= 600 && w > h * 1.12;
+    // v1.11 심플: 가로면 폰 · 패드 모두 왼쪽 메뉴 + 원 · 네 칸 버튼
+    const wide = (root.classList.contains('look-alt') && w >= 1000 && h >= 600 && w > h * 1.12) || (S.ui === 'simple' && w >= 560 && w > h * 1.12);
     const wasWide = root.classList.contains('wide');
     root.classList.toggle('wide', wide);
     const on = !wide && w >= 560 && w > h * 1.12;
