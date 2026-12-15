@@ -59,7 +59,7 @@
     timer: 0, pracBig: false, ui: 'basic',
     land: 'a', // v1.9.1 가로 화면 구성 (a~h)
     mix: false, // v1.10.0 음악과 같이 듣기 (끄면 무음 모드에서도 소리)
-    look: 'panel' // v2.0 세로 홈 화면 모양: panel(새 패널) · dial(예전 다이얼)
+    look: 'studio' // v1.11 홈 화면 모양: studio(큰 숫자 · 눈금자) · console(타일)
   };
   const ROLES = ['accent', 'beat', 'sub', 'poly'];
 
@@ -75,7 +75,7 @@
         s = Object.assign(s, v);
         s.poly = Object.assign({ on: false, n: 3 }, v.poly || {});
         if (!/^[a-h]$/.test(String(v.land || ''))) s.land = 'a';
-        if (s.look !== 'panel' && s.look !== 'dial') s.look = 'panel';
+        if (s.look !== 'studio' && s.look !== 'console') s.look = 'studio';
         // 예전 버전 설정 옮기기
         const base = JSON.parse(JSON.stringify(DEFAULTS.voices));
         if (!v.voices && v.sound) ROLES.forEach(function (r) { base[r].sound = v.sound; });
@@ -181,9 +181,27 @@
   /* ---------- 색상 테마: skin(8가지) × mode(밝게 · 어둡게) ---------- */
   // [id, 이름, 설명, 프로, 밝게 견본[bg, surface, brand, accent, ink, dot, brandInk], 어둡게 견본]
   const SKINS = [["forest", RHT("숲"), RHT("짙은 녹색 · 기본"), false, ["#F6F7F4", "#FFFFFF", "#123B2A", "#E8590C", "#14231B", "#C3CCC6", "#FFFFFF"], ["#101418", "#182024", "#7FC4A0", "#F08C4A", "#EEF2F0", "#3A4542", "#0E1A14"]], ["contrast", RHT("고대비"), RHT("가장 또렷하게 · 시력 배려"), false, ["#FFFFFF", "#FFFFFF", "#000000", "#0040C1", "#000000", "#8F8F8F", "#FFFFFF"], ["#000000", "#0B0B0B", "#FFE500", "#00E1FF", "#FFFFFF", "#6E6E6E", "#000000"]], ["ocean", RHT("바다"), RHT("네이비 · 산호"), true, ["#EAF2F9", "#FFFFFF", "#0B3D66", "#E0482F", "#0F1E2E", "#BFCAD5", "#FFFFFF"], ["#0B1420", "#13202E", "#6FB7E8", "#FF7A62", "#EAF1F8", "#33465C", "#06182A"]], ["sunset", RHT("노을"), RHT("자주 · 주황"), true, ["#FCEEE6", "#FFFAF7", "#6A1F45", "#E4572E", "#2A1712", "#DCC7BB", "#FFFFFF"], ["#1A1012", "#24171A", "#F2A07B", "#FF8A5C", "#F8ECE8", "#4A3436", "#2A0F08"]], ["classic", RHT("클래식"), RHT("호두나무 · 황동"), true, ["#F7F1E8", "#FFFDF8", "#4A2C17", "#A86A12", "#241A12", "#D3C3AE", "#F7E7C6"], ["#15100B", "#1F1811", "#D9A84E", "#E07B39", "#F5ECDD", "#45382A", "#1E1407"]], ["stage", RHT("무대"), RHT("검정 · 네온 · 공연용"), true, ["#EEEEF6", "#FFFFFF", "#1E1E2C", "#D6006A", "#12121A", "#C6C6D3", "#D4FF5A"], ["#07070B", "#121219", "#C8FF3D", "#FF3D8B", "#F4F4FA", "#34344A", "#0A0F00"]], ["ink", RHT("먹"), RHT("흑백 · 붉은 점"), true, ["#F5F5F3", "#FFFFFF", "#1A1A1A", "#D32F2F", "#111111", "#C4C4BF", "#FFFFFF"], ["#0E0E0E", "#181818", "#EDEDEA", "#FF5A4F", "#F0F0EE", "#3C3C3A", "#111111"]], ["blossom", RHT("벚꽃"), RHT("분홍 · 청록 · 어린 학생용"), true, ["#FFF6F8", "#FFFFFF", "#9D2B5B", "#0B7C7C", "#2B1420", "#E7C6D2", "#FFFFFF"], ["#1A0F15", "#24161E", "#F59BBE", "#4FD1C5", "#FBEFF4", "#4C3441", "#2B0A18"]]];
-  const PRO_OPEN = true; // 시범 기간: 프로 테마도 모두 열어 둠
-  // 무료로 모두 열어 둔 동안에는 PRO 표시를 숨김 (앱 심사: 아직 없는 유료 기능을 암시하지 않도록)
-  document.documentElement.classList.toggle('pro-open', PRO_OPEN);
+  /* ---------- v2.0 프로 평생 이용권 ----------
+     앱: Apple 앱 내 구입(비소모품, 가족 공유). 웹 · 결제 플러그인이 없는 옛 앱: 무료 체험 창구라 모두 열어 둠 */
+  const PRO_ID = 'com.artist4rhythm.metronome.pro.lifetime';
+  const PRO_KEY = 'rhm.pro.v1';
+  const STORE = PLUG.RHStore || null;
+  let proOwned = false;
+  try { proOwned = localStorage.getItem(PRO_KEY) === '1'; } catch (e) { /* 무시 */ }
+  function isPro() { return !STORE || proOwned; }
+  function setProOwned(v) {
+    proOwned = !!v;
+    try { localStorage.setItem(PRO_KEY, proOwned ? '1' : '0'); } catch (e) { /* 무시 */ }
+    applyPro();
+  }
+  function applyPro() {
+    // 결제가 없는 곳(웹)에서는 PRO 표시를 숨김
+    document.documentElement.classList.toggle('pro-open', !STORE);
+    document.documentElement.classList.toggle('is-pro', isPro());
+    const st = document.getElementById('proState');
+    if (st) st.textContent = isPro() ? RHT('프로 사용 중이에요. 고마워요!') : '';
+  }
+  applyPro();
   const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function resolvedMode() {
     if (S.appearance === 'light' || S.appearance === 'dark') return S.appearance;
@@ -195,11 +213,15 @@
   // v2.0: 세로 화면 · 기본 화면 · '패널' 모양일 때 홈 위쪽이 진한 색 패널
   function lookPanel() {
     const r = document.documentElement;
-    return r.classList.contains('look-panel') && !r.classList.contains('land') && !r.classList.contains('land-other');
+    return r.classList.contains('look-alt') && !r.classList.contains('land') && !r.classList.contains('land-other');
   }
   function applyLook() {
-    document.documentElement.classList.toggle('look-panel', S.look === 'panel' && S.ui !== 'simple');
+    const r = document.documentElement, alt = S.ui !== 'simple';
+    r.classList.toggle('look-alt', alt);
+    r.classList.toggle('look-studio', alt && S.look === 'studio');
+    r.classList.toggle('look-console', alt && S.look === 'console');
     document.querySelectorAll('[data-look]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.look === S.look)); });
+    setTimeout(function () { try { applyLand(); } catch (e) { /* 처음 불릴 때는 아직 준비 전 */ } }, 0); // 패드 가로 배치(html.wide)는 모양에 따라 달라짐
   }
   function applyTheme() {
     if (!SKINS.some(function (k) { return k[0] === S.skin; })) S.skin = 'forest';
@@ -210,7 +232,7 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', getComputedStyle(r).getPropertyValue('--bg').trim() || '#F6F7F4');
     // 앱(안드로이드 · 아이폰): 맨 위 시계 · 배터리 글자색을 테마 밝기에 맞춤 (어두운 테마 → 흰 글자)
-    const pnl = lookPanel();
+    const pnl = false; // v1.11: 위쪽 진한 패널 없음
     if (meta && pnl) meta.setAttribute('content', getComputedStyle(r).getPropertyValue('--pnl').trim() || '#123B2A');
     try { if (PLUG.SystemBars) PLUG.SystemBars.setStyle({ style: (pnl || resolvedMode() === 'dark') ? 'DARK' : 'LIGHT' }); } catch (e) { /* 무시 */ }
   }
@@ -220,6 +242,9 @@
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, stop, { passive: false }); });
     document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
   })();
+  ['chipMeter', 'chipSub', 'chipSound'].forEach(function (id) { const c = $(id); if (c) c.setAttribute('data-k', RHT(c.getAttribute('data-k'))); });
+  // v1.11 심플: 큰 네 칸 버튼의 작은 설명
+  ['minus', 'plus', 'tap', 'play'].forEach(function (id) { const c = $(id); if (!c) return; ['data-sub', 'data-sub2'].forEach(function (k) { if (c.getAttribute(k)) c.setAttribute(k, RHT(c.getAttribute(k))); }); });
   applyLook();
   applyTheme();
   if (darkMQ) {
@@ -284,6 +309,8 @@
     const ang = (120 + 300 * frac) * Math.PI / 180;
     $('dialKnob').setAttribute('cx', (140 + R * Math.cos(ang)).toFixed(1));
     $('dialKnob').setAttribute('cy', (140 + R * Math.sin(ang)).toFixed(1));
+    const rl = $('ruler');
+    if (rl) { rl.style.setProperty('--bpm', S.bpm); rl.setAttribute('aria-valuenow', S.bpm); }
     renderPrac();
   }
 
@@ -384,6 +411,27 @@
   hold($('plus'), 1);
   hold($('pMinus'), -1);
   hold($('pPlus'), 1);
+  // v1.11 스튜디오 눈금자: 좌우로 밀면 눈금이 흘러가며 빠르기가 바뀜 (6px = 1 BPM)
+  (function () {
+    const rl = $('ruler');
+    if (!rl) return;
+    let sx = 0, sb = 0, on = false;
+    rl.addEventListener('pointerdown', function (e) {
+      on = true; sx = e.clientX; sb = S.bpm;
+      try { rl.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+      e.preventDefault();
+    });
+    rl.addEventListener('pointermove', function (e) {
+      if (!on) return;
+      const nb = sb - Math.round((e.clientX - sx) / 6);
+      if (nb !== S.bpm) setBpm(nb);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { rl.addEventListener(ev, function () { on = false; }); });
+    rl.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setBpm(S.bpm + 1); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setBpm(S.bpm - 1); }
+    });
+  })();
 
   /* ---------- 탭 템포 (F2) ---------- */
   let taps = [];
@@ -510,7 +558,8 @@
   }
   function renderChips() {
     const oddGroup = S.grouping && S.grouping.some(function (g) { return g !== S.grouping[0]; });
-    $('chipMeter').textContent = S.beats + '/' + S.unit + (oddGroup ? ' · ' + S.grouping.join('+') : RHT(' 박자'));
+    const shortChip = document.documentElement.classList.contains('land') && innerHeight < 500; // 폰 가로: '4/4'만
+    $('chipMeter').textContent = S.beats + '/' + S.unit + (oddGroup ? ' · ' + S.grouping.join('+') : (shortChip ? '' : RHT(' 박자')));
     $('chipMeter').setAttribute('aria-label', RHT('박자 ') + S.beats + '/' + S.unit + (S.grouping ? RHT(', 묶음 ') + S.grouping.join('+') : ''));
     const sd = SUBDIVS.find(function (x) { return x[0] === S.subdiv; }) || SUBDIVS[0];
     const cs = $('chipSub');
@@ -853,7 +902,7 @@
       b.appendChild(ds);
       b.setAttribute('aria-label', k[1] + RHT(' 테마, ') + k[2] + (k[3] ? RHT(', 프로') : ''));
       b.addEventListener('click', function () {
-        if (k[3] && !PRO_OPEN) { toast(RHT('프로 테마예요')); return; }
+        if (k[3] && !isPro()) { showPaywall('theme'); return; }
         S.skin = k[0];
         applyTheme();
         renderSkins();
@@ -1195,7 +1244,7 @@
   function buildLog() {
     document.querySelectorAll('[data-strange]').forEach(function (b) {
       b.addEventListener('click', function () {
-        if (b.dataset.strange === 'all' && !PRO_OPEN) { toast(RHT('전체 기간 기록은 프로에서 볼 수 있어요')); return; }
+        if (b.dataset.strange === 'all' && !isPro()) { showPaywall('stats'); return; }
         stRange = b.dataset.strange; renderLog();
       });
     });
@@ -1209,6 +1258,8 @@
       toast(RHT('연습 기록을 지웠어요'));
     });
     $('weekCard').addEventListener('click', function () { setView('log'); });
+    $('songCard').addEventListener('click', function () { const t = document.querySelector('.tab[data-view="songs"]'); if (t) t.click(); });
+    $('roomCard').addEventListener('click', function () { $('btnBand').click(); });
   }
   // 홈 화면 '이번 주 연습' 카드
   function renderWeek() {
@@ -1685,8 +1736,35 @@
     $('bandStatusSub').textContent = sy.err == null ? RHT('시계 맞추는 중…') : RHT('박 맞춤 ±') + sy.err + RHT('ms · 왕복 ') + Math.round(sy.rtt) + 'ms';
     $('bandLive').classList.toggle('ok', sy.err != null && sy.err <= 10);
   }
+  // v1.11 스튜디오 (패드): 홈의 합주 방 카드
+  // v1.11: 곡 지도 카드 (패드 가로 오른쪽 칸)
+  function renderSongCard() {
+    if (!$('scCount')) return;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem('rhm.songs.v1') || '[]') || []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list = list.filter(function (x) { return x && !x.sample; });
+    $('scCount').textContent = list.length + RHT('곡');
+    if (list.length) {
+      list.sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+      $('scSub').textContent = RHT('최근 · ') + (list[0].name || '');
+    } else $('scSub').textContent = RHT('곡을 구간으로 나눠 한 번에');
+  }
+  function renderRoomCard() {
+    const sy = band.sync, role = bandRole();
+    if (!$('rcCode')) return;
+    if (role && sy) {
+      const n = Object.keys(sy.members || {}).length;
+      $('rcCode').textContent = sy.code || '—';
+      $('rcSub').textContent = n + RHT('명 연결 · ') + (role === 'leader' ? RHT('리더') : RHT('참가'));
+    } else {
+      $('rcCode').textContent = RHT('열기');
+      $('rcSub').textContent = RHT('여러 기기 박 맞추기 · 무료');
+    }
+  }
   function renderBand() {
     const sy = band.sync, role = bandRole();
+    renderRoomCard();
     const badge = $('bandBadge');
     const count = sy ? Object.keys(sy.members || {}).length : 0;
     badge.hidden = !role;
@@ -2125,6 +2203,107 @@
     window.addEventListener('hashchange', checkJoin);
   }
 
+  /* ---------- v2.0 보면대 모드: 박 번호를 화면 가득 (패드 · 무대 · 레슨) ---------- */
+  let standOpen = false, standT = 0, standNow = -1;
+  function standBuild() {
+    const box = $('standTiles');
+    const n = Math.max(1, S.beats);
+    box.innerHTML = '';
+    // 가로: 한 줄(4박까지) · 두 줄 · 세 줄 / 세로: 두 칸씩(4박까지) · 세 칸씩
+    const tall = window.innerHeight > window.innerWidth * 1.1;
+    const cols = tall ? (n <= 4 ? Math.min(n, 2) : 3) : (n <= 4 ? n : n <= 8 ? Math.ceil(n / 2) : Math.ceil(n / 3));
+    box.style.setProperty('--cols', String(cols));
+    box.style.setProperty('--rows', String(Math.ceil(n / cols)));
+    for (let i = 0; i < n; i++) {
+      const t = document.createElement('div');
+      t.className = 'sd-tile' + ((S.accents[i] || 0) === 0 ? ' off' : '');
+      t.textContent = String(i + 1);
+      box.appendChild(t);
+    }
+    standNow = -1;
+  }
+  function standSync() {
+    $('standBpm').textContent = String(S.bpm);
+    $('standMeta').innerHTML = 'BPM<br>' + S.beats + '/' + S.unit;
+    $('standPlay').textContent = engine.playing ? RHT('정지') : RHT('시작');
+    $('standPlay').classList.toggle('on', engine.playing);
+    if ($('standTiles').children.length !== Math.max(1, S.beats)) standBuild();
+    if (!engine.playing && standNow >= 0) { const o = $('standTiles').children[standNow]; if (o) o.classList.remove('now'); standNow = -1; }
+  }
+  function standBeat(p) {
+    const tiles = $('standTiles').children;
+    if (standNow >= 0 && tiles[standNow]) tiles[standNow].classList.remove('now');
+    const t = tiles[p];
+    if (t) { t.classList.add('now'); standNow = p; }
+  }
+  function openStand() {
+    closeSheet(true);
+    standBuild(); standSync();
+    $('stand').hidden = false;
+    standOpen = true;
+    document.documentElement.classList.add('stand-on');
+    clearInterval(standT); standT = setInterval(standSync, 250);
+    requestWake();
+    $('standClose').focus({ preventScroll: true });
+  }
+  function closeStand() {
+    $('stand').hidden = true;
+    standOpen = false;
+    document.documentElement.classList.remove('stand-on');
+    clearInterval(standT);
+    if (!engine.playing) releaseWake();
+  }
+  window.addEventListener('resize', function () { if (standOpen) { standBuild(); } });
+  $('btnStand').addEventListener('click', openStand);
+  $('openStand').addEventListener('click', openStand);
+  $('standClose').addEventListener('click', closeStand);
+  $('standPlay').addEventListener('click', function () { $('play').click(); setTimeout(standSync, 60); });
+  hold($('standMinus'), -1);
+  hold($('standPlus'), 1);
+  document.addEventListener('keydown', function (e) { if (standOpen && e.key === 'Escape') closeStand(); });
+
+  /* ---------- v2.0 프로 구매 화면 ---------- */
+  let proPrice = '';
+  function showPaywall(reason) {
+    const why = { theme: RHT('이 색 테마는 프로에서 쓸 수 있어요'), view: RHT('이 박 보기는 프로에서 쓸 수 있어요'), stats: RHT('30일보다 오래된 기록은 프로에서 볼 수 있어요. 기록은 지우지 않고 계속 쌓여 있어요.'), rooms: RHT('합주 방 저장은 프로에서 쓸 수 있어요') }[reason] || '';
+    $('proWhy').textContent = why;
+    $('proWhy').hidden = !why;
+    showSheet('sheetPro');
+    loadProProduct();
+  }
+  async function loadProProduct() {
+    if (!STORE || proPrice) return;
+    try {
+      const r = await STORE.getProduct({ id: PRO_ID });
+      if (r && r.price) { proPrice = r.price; $('proPrice').textContent = r.price; }
+    } catch (e) { /* 가격은 기본 표시 그대로 */ }
+  }
+  async function buyPro() {
+    if (!STORE) { toast(RHT('앱에서 구입할 수 있어요')); return; }
+    const btn = $('proBuy');
+    btn.disabled = true;
+    try {
+      const r = await STORE.purchase({ id: PRO_ID });
+      if (r && r.owned) { setProOwned(true); closeSheet(); toast(RHT('프로가 열렸어요. 고마워요!')); }
+      else if (r && r.pending) toast(RHT('구입 승인을 기다리고 있어요'));
+    } catch (e) { toast(RHT('구입하지 못했어요. 잠시 뒤 다시 해 주세요')); }
+    btn.disabled = false;
+  }
+  async function restorePro(quiet) {
+    if (!STORE) return;
+    try {
+      const r = await STORE.restore({ sync: !quiet });
+      const owned = !!(r && r.owned && r.owned.indexOf(PRO_ID) >= 0);
+      setProOwned(owned);
+      if (!quiet) toast(owned ? RHT('프로를 다시 열었어요') : RHT('이 Apple 계정에는 구입 기록이 없어요'));
+      if (owned && !quiet) closeSheet();
+    } catch (e) { if (!quiet) toast(RHT('구입 내역을 불러오지 못했어요')); }
+  }
+  $('proBuy').addEventListener('click', buyPro);
+  $('proRestore').addEventListener('click', function () { restorePro(false); });
+  document.querySelectorAll('[data-open-pro]').forEach(function (b) { b.addEventListener('click', function () { showPaywall(''); }); });
+  if (STORE) setTimeout(function () { restorePro(true); }, 1500); // 다른 기기 · 가족 공유 · 환불 반영
+
   /* ---------- 시트 열고 닫기 ---------- */
   let openSheet = null, lastFocus = null;
   function showSheet(id) {
@@ -2236,7 +2415,7 @@
     });
     document.documentElement.classList.toggle('land-other', name !== 'home');
     applyTheme();
-    if (name === 'home') { renderAll(); scheduleFit(); }
+    if (name === 'home') { renderAll(); renderSongCard(); scheduleFit(); }
     if (name === 'log') renderLog();
   }
   document.querySelectorAll('.tab[data-view]').forEach(function (t) {
@@ -2432,10 +2611,12 @@
       }
     }
     if (ev.barIndex != null) {
+      if (standOpen && ev.pulse != null) standBeat(ev.pulse);
       if (window.RH.onProgramBeat) window.RH.onProgramBeat(ev);
       flashAndVibrate(ev);
       return;
     }
+    if (standOpen) standBeat(ev.pulse);
     const el = $('beats').children[ev.pulse];
     if (nowEl && nowEl !== el) nowEl.classList.remove('now');
     if (el) { el.classList.add('now'); nowEl = el; }
@@ -2606,7 +2787,11 @@
     for (let i = 0; i < kids.length; i++) {
       const el = kids[i];
       if (el.hidden) continue;
-      if (el.id === 'play' && lookPanel()) continue; // 패널 모양: 재생 버튼은 탭 옆 같은 줄
+      if (el.id === 'play' && lookPanel()) continue; // 스튜디오 · 콘솔: 재생 버튼은 탭 옆 같은 줄
+      if (el.id === 'homeSide') { // 카드 줄: 최소 높이만 (패드 가로에서는 오른쪽 칸이라 세지 않음)
+        if (lookPanel() && !document.documentElement.classList.contains('wide') && $('weekCard').offsetParent) { sum += 140; n++; }
+        continue;
+      }
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.position === 'absolute' || cs.position === 'fixed') continue;
       sum += el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
@@ -2624,6 +2809,14 @@
     if (!document.documentElement.classList.contains('land') && !home.clientHeight) return;
     if (home.classList.contains('focus')) { home.style.setProperty('--fit', '1'); $('app').style.removeProperty('--pnl-h'); return; }
     const root = document.documentElement;
+    // v1.11 심플: 원 · 네 칸 버튼 크기는 CSS가 화면에 맞춰 정함
+    if (home.classList.contains('simple')) {
+      root.classList.remove('fit-tight');
+      home.classList.remove('no-view', 'scroll', 'tightish');
+      home.style.setProperty('--fit', '1');
+      svgMins();
+      return;
+    }
     // v1.9.1 가로 화면: 크기는 CSS가 화면에 맞춰 정함 (세로용 맞춤 계산은 쉼)
     if (root.classList.contains('land')) {
       root.classList.remove('fit-tight');
@@ -2639,7 +2832,6 @@
     // 1) 다이얼 · 박 보기를 같이 늘이고 줄여 봄
     let f = fitVar(home, '--fit', FIT_MIN, FIT_MAX);
     // v2.0 패널 모양: 자리가 모자라면 '이번 주 연습' 카드부터 접음
-    if (lookPanel() && f < 0.8) { home.classList.add('no-week'); f = fitVar(home, '--fit', FIT_MIN, FIT_MAX); }
     // 2) 많이 줄여야 하면(작은 폰): 다이얼은 0.72배로 지키고, 박 보기만 더 줄여 봄
     const DIAL_KEEP = 0.62;
     if (f < DIAL_KEEP && hasView(home)) {
@@ -2665,7 +2857,7 @@
   // v2.0: 패널 배경 높이 = 화면 맨 위부터 박 줄 아래까지
   function panelSize() {
     const app = $('app');
-    if (!lookPanel()) { app.style.removeProperty('--pnl-h'); return; }
+    app.style.removeProperty('--pnl-h'); return; // v1.11: 패널 배경 없음
     const b = $('beats').getBoundingClientRect(), a = app.getBoundingClientRect();
     if (!b.height) return;
     app.style.setProperty('--pnl-h', Math.round(b.bottom - a.top + 14) + 'px');
@@ -2712,6 +2904,8 @@
   }
   window.addEventListener('resize', scheduleFit);
   applyLand();
+  renderSongCard();
+  window.addEventListener('storage', function (e) { if (e.key === 'rhm.songs.v1') renderSongCard(); });
   window.addEventListener('rh-layout', scheduleFit); // 옛 기종 도우미가 간격을 다시 넣었을 때
   window.addEventListener('orientationchange', function () { setTimeout(fitHome, 250); });
   try { new ResizeObserver(scheduleFit).observe($('viewHome')); } catch (e) { /* 옛 기종: resize로 대신 */ }
@@ -2773,6 +2967,7 @@
     const simple = S.ui === 'simple';
     const home = $('viewHome');
     home.classList.toggle('simple', simple);
+    document.documentElement.classList.toggle('ui-simple', simple);
     $('sring').hidden = !simple;
     document.querySelectorAll('[data-ui]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ui === S.ui)); });
     // 심플에서는 합주 버튼을 숨김 (합주 중이면 그대로 보임)
@@ -2807,8 +3002,12 @@
   });
 
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
-  const APP_VERSION = '1.10.0';
+  const APP_VERSION = '1.11.0';
   const CHANGELOG = [
+    ['1.11.0', '2026-12-15', [RHT('화면을 새로 디자인했어요. 큰 숫자와 흘러가는 템포 눈금자의 스튜디오 화면이 기본이고, 채워진 타일의 콘솔 화면은 설정 → 홈 화면 모양에서 고를 수 있어요.'),
+      RHT('심플 모드가 더 크고 시원해졌어요. 박 원 아래 − · + · 탭 · 재생 네 칸 버튼을 크게 눌러요.'),
+      RHT('아이패드를 넓게 써요. 가로로 두면 왼쪽 메뉴, 가운데 메트로놈, 오른쪽에 이번 주 연습 · 합주 방 · 곡 지도 카드가 보여요. 보면대 모드로 박을 화면 가득 크게 볼 수도 있어요.'),
+      RHT('새 앱 아이콘이에요.')]],
     ['1.10.0', '2026-12-13', [RHT('새 홈 화면이에요. 위쪽 패널에 큰 숫자와 ＋ · − 버튼, 박 막대가 모였고, 아래에 탭 · 재생 버튼이 나란히 있어요. 예전 다이얼 화면은 설정 → 홈 화면 모양에서 고를 수 있어요.'),
       RHT('기록 화면이 연습 통계로 바뀌었어요. 이번 주 · 30일 · 전체 연습 시간, 자주 쓴 BPM, 많이 연습한 템포, 연습 스타일(기본 · 자동 템포 · 무음 마디 · 곡 지도 · 합주)을 한눈에 봐요.'),
       RHT('합주 방 만들기를 누구나 무료로 쓸 수 있어요.'),
@@ -3209,8 +3408,15 @@
   function applyLand() {
     const root = document.documentElement;
     const w = window.innerWidth, h = window.innerHeight;
-    const on = w >= 560 && w > h * 1.12;
+    // v1.11: 패드 가로(넓고 높은 화면) + 스튜디오 · 콘솔 → 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 (html.wide)
+    // v1.11 심플: 가로면 폰 · 패드 모두 왼쪽 메뉴 + 원 · 네 칸 버튼
+    const wide = (root.classList.contains('look-alt') && w >= 1000 && h >= 600 && w > h * 1.12) || (S.ui === 'simple' && w >= 560 && w > h * 1.12);
+    const wasWide = root.classList.contains('wide');
+    root.classList.toggle('wide', wide);
+    const on = !wide && w >= 560 && w > h * 1.12;
     const was = root.classList.contains('land');
+    if (wasWide !== wide) scheduleFit();
+    setTimeout(function () { try { renderChips(); } catch (e) { /* 준비 전 */ } }, 0); // 폰 가로에서는 박자 칩을 짧게
     root.classList.toggle('land', on);
     root.setAttribute('data-land', S.land || 'a');
     if (!on) root.classList.remove('land-hide', 'land-peek');
@@ -3362,7 +3568,7 @@
       b.appendChild(ds);
       b.setAttribute('aria-label', v[1] + RHT(' 보기, ') + v[2] + (v[3] ? RHT(', 프로') : ''));
       b.addEventListener('click', function () {
-        if (v[3] && !PRO_OPEN) { toast(RHT('프로 보기예요')); return; }
+        if (v[3] && !isPro()) { showPaywall('view'); return; }
         S.viewMode = v[0];
         renderScreenSheet();
         renderViewMode();
