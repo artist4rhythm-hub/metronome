@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>합주 방 참가 · 리듬 하우스 메트로놈</title>
+<meta name="description" content="리듬 하우스 메트로놈 합주 방 초대 — 여러 기기가 같은 박으로 울려요.">
+<!-- Safari 위쪽 '앱 받기 / 열기' 띠: 앱이 있으면 '열기'를 누를 때 이 주소가 앱으로 넘어감 -->
+<meta name="apple-itunes-app" content="app-id=6845977550">
+<meta name="theme-color" content="#123A2D">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/icon-192.png">
+<meta property="og:title" content="합주 방에 초대받았어요 · 리듬 하우스 메트로놈">
+<meta property="og:description" content="눌러서 같은 박으로 함께 연주해요.">
+<meta property="og:image" content="https://artist4rhythm-hub.github.io/metronome/icons/icon-512.png">
+<style>
+  :root { --bg: #0F2A21; --card: #163A2E; --ink: #F4EFE4; --quiet: #B9C4BE; --accent: #F06414; --line: rgba(244, 239, 228, .14); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+  .card { width: 100%; max-width: 420px; text-align: center; }
+  .icon { width: 88px; height: 88px; border-radius: 22px; display: block; margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  .kicker { font-size: 14px; letter-spacing: .08em; color: var(--quiet); margin: 0 0 6px; }
+  h1 { font-size: 24px; margin: 0 0 18px; line-height: 1.35; }
+  .code { display: inline-block; font-size: 44px; font-weight: 800; letter-spacing: .14em; padding: 10px 22px 10px 30px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); margin-bottom: 22px; font-variant-numeric: tabular-nums; }
+  .btn { display: block; width: 100%; padding: 17px 16px; border-radius: 16px; font-size: 17px; font-weight: 700; text-decoration: none; margin-top: 12px; border: 1px solid var(--line); color: var(--ink); background: transparent; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn small { display: block; font-size: 13px; font-weight: 500; opacity: .8; margin-top: 3px; }
+  .note { color: var(--quiet); font-size: 13.5px; line-height: 1.55; margin: 20px 4px 0; }
+  .err { color: var(--quiet); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="icon" src="../icons/icon-192.png" alt="">
+  <p class="kicker" id="kicker">리듬 하우스 메트로놈</p>
+  <h1 id="title">합주 방에 초대받았어요</h1>
+  <div class="code" id="code">—</div>
+
+  <!-- 아이폰 · 아이패드 -->
+  <div id="ios" hidden>
+    <a class="btn primary" id="openApp" href="#"><span id="tOpen">앱에서 열기</span><small id="tOpenSub">앱이 깔려 있으면 바로 합주 방으로</small></a>
+    <a class="btn" id="getApp" href="https://apps.apple.com/kr/app/id6845977550"><span id="tGet">App Store에서 무료로 받기</span><small id="tGetSub">받은 뒤 이 링크를 한 번 더 누르세요</small></a>
+    <a class="btn" id="webJoin1" href="#"><span id="tWeb1">설치 없이 웹에서 참가</span></a>
+  </div>
+  <!-- 그 밖의 기기(안드로이드 · 컴퓨터) -->
+  <div id="other" hidden>
+    <a class="btn primary" id="webJoin2" href="#"><span id="tWeb2">웹에서 바로 참가</span><small id="tWeb2Sub">설치 없이 브라우저에서 같은 박으로</small></a>
+  </div>
+  <p class="note" id="note">초대한 사람의 기기에서 템포를 바꾸면, 다음 마디부터 모두 함께 바뀌어요.</p>
+  <p class="note err" id="bad" hidden>초대 번호가 올바르지 않아요. 링크를 다시 받아 주세요.</p>
+</main>
+<script>
+(function () {
+  var q = /[?&]c=([A-Za-z0-9]{4}|[A-Za-z0-9]{6})(?:&|$)/.exec(location.search) || /#(?:join=)?([A-Za-z0-9]{4}|[A-Za-z0-9]{6})$/.exec(location.hash);
+  var code = q ? q[1].toUpperCase() : '';
+  var en = !/^ko/i.test((navigator.language || 'ko'));
+  if (en) {
+    document.documentElement.lang = 'en';
+    var T = { title: 'You’re invited to a band room', tOpen: 'Open in the app', tOpenSub: 'Goes straight to the room if the app is installed', tGet: 'Get it free on the App Store', tGetSub: 'Then tap this link again', tWeb1: 'Join on the web, no install', tWeb2: 'Join on the web', tWeb2Sub: 'Same beat, right in your browser', note: 'When the host changes the tempo, everyone follows from the next bar.', bad: 'This invite code isn’t valid. Please ask for the link again.' };
+    for (var k in T) { var el = document.getElementById(k); if (el) el.textContent = T[k]; }
+    document.title = 'Join a band room · Rhythm House Metronome';
+    document.getElementById('kicker').textContent = 'Rhythm House Metronome';
+    document.getElementById('getApp').href = 'https://apps.apple.com/app/id6845977550';
+  }
+  if (!code) { document.getElementById('bad').hidden = false; document.getElementById('note').hidden = true; document.getElementById('code').hidden = true; }
+  document.getElementById('code').textContent = code || '';
+  var web = '../#join=' + code;
+  document.getElementById('webJoin1').href = web;
+  document.getElementById('webJoin2').href = web;
+  document.getElementById('openApp').href = 'rhythmhouse://join?c=' + code;
+  // Safari 위쪽 띠의 '열기'가 이 방으로 바로 가도록
+  var meta = document.querySelector('meta[name="apple-itunes-app"]');
+  if (meta && code) meta.setAttribute('content', 'app-id=6845977550, app-argument=' + location.origin + location.pathname + '?c=' + code);
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!code) return;
+  document.getElementById(ios ? 'ios' : 'other').hidden = false;
+})();
+</script>
+</body>
+</html>

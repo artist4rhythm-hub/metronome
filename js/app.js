@@ -1703,9 +1703,11 @@
       : RHT('인터넷으로 연결돼요. 같은 Wi-Fi가 아니어도 되지만, 같은 Wi-Fi면 더 정확해요.');
   }
   function joinUrl(code) {
-    // 앱 안에서는 주소가 기기 내부 주소(localhost)라서, QR은 공개 웹 주소로 만듦 → 앱이 없는 학생도 웹으로 바로 참가
+    // v1.12: 초대 링크 · QR은 공개 주소의 참가 페이지(join/)로 → 앱이 깔린 아이폰 · 아이패드는 앱이 바로 열리고(유니버설 링크),
+    // 앱이 없으면 그 페이지가 'App Store에서 받기' 또는 '웹에서 바로 참가'를 안내함
     const web = !NATIVE && /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    return (web ? location.origin + location.pathname : WEB_URL) + '#join=' + code;
+    if (web && !/github\.io$/.test(location.hostname)) return location.origin + location.pathname + '#join=' + code; // 시험용 주소
+    return WEB_URL + 'join/?c=' + code;
   }
   function renderQr(code) {
     const box = $('bandQr');
@@ -1975,7 +1977,7 @@
   /* QR 찍기: 카메라 → (BarcodeDetector가 있으면 그것, 없으면 jsQR) → #join=번호 */
   function codeFromText(t) {
     t = String(t || '').trim();
-    const m = /#join=([A-Za-z0-9]{4}|[A-Za-z0-9]{6})\b/.exec(t) || /^([0-9]{4})$/.exec(t);
+    const m = /#join=([A-Za-z0-9]{4}|[A-Za-z0-9]{6})\b/.exec(t) || /\/join\/?\?(?:[^#]*&)?c=([A-Za-z0-9]{4}|[A-Za-z0-9]{6})\b/.exec(t) || /^rhythmhouse:\/\/join\?c=([A-Za-z0-9]{4}|[A-Za-z0-9]{6})\b/.exec(t) || /^([0-9]{4})$/.exec(t);
     return m ? window.RHSync.normCode(m[1]) : '';
   }
   function loadJsQR() {
@@ -2181,6 +2183,15 @@
       }, 300);
     };
     checkJoin();
+    window.addEventListener('hashchange', checkJoin);
+    // v1.12: 앱이 초대 링크(유니버설 링크 · rhythmhouse://)로 열리면 네이티브가 이 함수를 불러 줌
+    window.RH_join = function (code) {
+      code = String(code || '').replace(/[^A-Za-z0-9]/g, '');
+      if (!/^([A-Za-z0-9]{4}|[A-Za-z0-9]{6})$/.test(code)) return false;
+      location.hash = '#join=' + code;
+      checkJoin();
+      return true;
+    };
     // v1.9.0 템포 링크: #bpm=120&meter=6/8&sub=triplet → 그 설정으로 열림 (교재 QR · 숙제 링크용)
     const checkPreset = function () {
       const h = (location.hash || '').replace(/^#/, '');
@@ -3002,8 +3013,9 @@
   });
 
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
-  const APP_VERSION = '1.11.0';
+  const APP_VERSION = '1.11.1';
   const CHANGELOG = [
+    ['1.11.1', '2026-12-16', [RHT('합주 방 초대 링크를 누르면, 앱이 있으면 앱에서 바로 열리고 없으면 앱 받기 · 웹에서 참가를 고를 수 있어요.')]],
     ['1.11.0', '2026-12-15', [RHT('화면을 새로 디자인했어요. 큰 숫자와 흘러가는 템포 눈금자의 스튜디오 화면이 기본이고, 채워진 타일의 콘솔 화면은 설정 → 홈 화면 모양에서 고를 수 있어요.'),
       RHT('심플 모드가 더 크고 시원해졌어요. 박 원 아래 − · + · 탭 · 재생 네 칸 버튼을 크게 눌러요.'),
       RHT('아이패드를 넓게 써요. 가로로 두면 왼쪽 메뉴, 가운데 메트로놈, 오른쪽에 이번 주 연습 · 합주 방 · 곡 지도 카드가 보여요. 보면대 모드로 박을 화면 가득 크게 볼 수도 있어요.'),
