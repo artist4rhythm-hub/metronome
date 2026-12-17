@@ -55,12 +55,30 @@
 (function () {
   var q = /[?&]c=([A-Za-z0-9]{4}|[A-Za-z0-9]{6})(?:&|$)/.exec(location.search) || /#(?:join=)?([A-Za-z0-9]{4}|[A-Za-z0-9]{6})$/.exec(location.hash);
   var code = q ? q[1].toUpperCase() : '';
-  var en = !/^ko/i.test((navigator.language || 'ko'));
-  if (en) {
-    document.documentElement.lang = 'en';
-    var T = { title: 'You’re invited to a band room', tOpen: 'Open in the app', tOpenSub: 'Goes straight to the room if the app is installed', tGet: 'Get it free on the App Store', tGetSub: 'Then tap this link again', tWeb1: 'Join on the web, no install', tWeb2: 'Join on the web', tWeb2Sub: 'Same beat, right in your browser', note: 'When the host changes the tempo, everyone follows from the next bar.', bad: 'This invite code isn’t valid. Please ask for the link again.' };
-    for (var k in T) { var el = document.getElementById(k); if (el) el.textContent = T[k]; }
-    document.title = 'Join a band room · Rhythm House Metronome';
+  // v1.12.0: 앱과 같은 말로 (앱에서 고른 말 → 기기 말 순서)
+  var L = 'ko';
+  try { L = localStorage.getItem('rhm.lang') || 'auto'; } catch (e) { L = 'auto'; }
+  if (L === 'auto' || !L) {
+    var s0 = String((navigator.languages && navigator.languages[0]) || navigator.language || 'ko').toLowerCase();
+    L = s0.indexOf('zh') === 0 ? (/hant|-tw|-hk|-mo/.test(s0) ? 'zht' : 'zhs') : s0.slice(0, 2);
+  }
+  var TT = {
+    en: ['en', 'Join a band room', 'You’re invited to a band room', 'Open in the app', 'Goes straight to the room if the app is installed', 'Get it free on the App Store', 'Then tap this link again', 'Join on the web, no install', 'Join on the web', 'Same beat, right in your browser', 'When the host changes the tempo, everyone follows from the next bar.', 'This invite code isn’t valid. Please ask for the link again.'],
+    ja: ['ja', '合奏ルームに参加', '合奏ルームに招待されました', 'アプリで開く', 'アプリがあればそのままルームへ', 'App Store で無料で入手', '入手後、このリンクをもう一度タップ', 'インストールせずにWebで参加', 'Webですぐ参加', 'ブラウザで同じビートに', '招待した人がテンポを変えると、次の小節から全員一緒に変わります。', '招待番号が正しくありません。リンクをもう一度もらってください。'],
+    zhs: ['zh-Hans', '加入合奏房间', '你被邀请加入合奏房间', '在 App 中打开', '已安装 App 时直接进入房间', '在 App Store 免费获取', '获取后请再点一次此链接', '无需安装，在网页中加入', '在网页中加入', '在浏览器中同一节拍', '邀请人改变速度时，所有人从下一小节一起改变。', '邀请号码无效。请重新获取链接。'],
+    zht: ['zh-Hant', '加入合奏房間', '你被邀請加入合奏房間', '在 App 中開啟', '已安裝 App 時直接進入房間', '在 App Store 免費取得', '取得後請再點一次此連結', '免安裝，在網頁中加入', '在網頁中加入', '在瀏覽器中同一節拍', '邀請人改變速度時，所有人從下一小節一起改變。', '邀請號碼無效。請重新取得連結。'],
+    es: ['es', 'Unirse a una sala de banda', 'Te han invitado a una sala de banda', 'Abrir en la app', 'Va directo a la sala si tienes la app', 'Consíguela gratis en el App Store', 'Luego toca este enlace otra vez', 'Unirse en la web, sin instalar', 'Unirse en la web', 'El mismo pulso, en tu navegador', 'Cuando el anfitrión cambia el tempo, todos lo siguen desde el siguiente compás.', 'Este código de invitación no es válido. Pide el enlace de nuevo.'],
+    de: ['de', 'Einem Bandraum beitreten', 'Du bist in einen Bandraum eingeladen', 'In der App öffnen', 'Führt direkt in den Raum, wenn die App installiert ist', 'Kostenlos im App Store laden', 'Danach diesen Link noch einmal antippen', 'Im Web beitreten, ohne Installation', 'Im Web beitreten', 'Derselbe Beat, direkt im Browser', 'Wenn der Gastgeber das Tempo ändert, folgen alle ab dem nächsten Takt.', 'Dieser Einladungscode ist ungültig. Bitte lass dir den Link noch einmal schicken.'],
+    fr: ['fr', 'Rejoindre une salle de groupe', 'Vous êtes invité dans une salle de groupe', 'Ouvrir dans l’app', 'Va droit à la salle si l’app est installée', 'Obtenir gratuitement sur l’App Store', 'Puis touchez à nouveau ce lien', 'Rejoindre sur le web, sans installation', 'Rejoindre sur le web', 'Le même tempo, dans votre navigateur', 'Quand l’hôte change le tempo, tout le monde suit dès la mesure suivante.', 'Ce code d’invitation n’est pas valide. Redemandez le lien.'],
+    pt: ['pt', 'Entrar numa sala de banda', 'Você foi convidado para uma sala de banda', 'Abrir no app', 'Vai direto para a sala se o app estiver instalado', 'Baixe grátis na App Store', 'Depois toque neste link de novo', 'Entrar pela web, sem instalar', 'Entrar pela web', 'O mesmo pulso, no seu navegador', 'Quando o anfitrião muda o andamento, todos seguem a partir do próximo compasso.', 'Este código de convite não é válido. Peça o link de novo.']
+  };
+  if (L !== 'ko') {
+    var R = TT[L] || TT.en;
+    document.documentElement.lang = R[0];
+    var ids = ['title', 'tOpen', 'tOpenSub', 'tGet', 'tGetSub', 'tWeb1', 'tWeb2', 'tWeb2Sub', 'note', 'bad'];
+    var vals = [R[2], R[3], R[4], R[5], R[6], R[7], R[8], R[9], R[10], R[11]];
+    for (var k = 0; k < ids.length; k++) { var el = document.getElementById(ids[k]); if (el) el.textContent = vals[k]; }
+    document.title = R[1] + ' · Rhythm House Metronome';
     document.getElementById('kicker').textContent = 'Rhythm House Metronome';
     document.getElementById('getApp').href = 'https://apps.apple.com/app/id6845977550';
   }

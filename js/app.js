@@ -1230,8 +1230,29 @@
   function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function weekStart(d) { const x = noon(d); const wd = (x.getDay() + 6) % 7; return addDays(x, -wd); } // 월요일
   function daySec(d) { const x = LOG.days[dayKey(d)]; return x ? x.s || 0 : 0; }
-  const WD = function () { return window.RHLANG === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['월', '화', '수', '목', '금', '토', '일']; };
-  function mdText(d) { return window.RHLANG === 'en' ? (d.getMonth() + 1) + '/' + d.getDate() : (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  // v1.12.0: 요일 · 날짜는 고른 말에 맞춰 Intl로 (한국어는 예전 그대로)
+  function ifmt(opt, d) { try { return new Intl.DateTimeFormat(window.RHLOCALE || 'en-US', opt).format(d); } catch (e) { return null; } }
+  const WD = function () {
+    const L = window.RHLANG || 'ko';
+    if (L === 'ko') return ['월', '화', '수', '목', '금', '토', '일'];
+    if (L === 'en') return ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const out = []; const base = new Date(2024, 0, 1, 12); // 2024-01-01은 월요일
+    for (let i = 0; i < 7; i++) { const v = ifmt({ weekday: (L === 'ja' || L === 'zhs' || L === 'zht') ? 'narrow' : 'short' }, addDays(base, i)); out.push(v ? v.replace(/\.$/, '').replace(/^周|^週|^星期/, '') : 'MTWTFSS'[i]); }
+    return out;
+  };
+  function mdText(d) {
+    const L = window.RHLANG || 'ko';
+    if (L === 'ko') return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    if (L === 'en') return (d.getMonth() + 1) + '/' + d.getDate();
+    return ifmt({ month: 'numeric', day: 'numeric' }, d) || ((d.getMonth() + 1) + '/' + d.getDate());
+  }
+  function monthLabel(y, m) {
+    const L = window.RHLANG || 'ko';
+    if (L === 'ko') return { t: (m + 1) + '월', tip: y + '년 ' + (m + 1) + '월' };
+    if (L === 'en') return { t: String(m + 1), tip: (m + 1) + '/' + y };
+    const dt = new Date(y, m, 15, 12);
+    return { t: ifmt({ month: (L === 'ja' || L === 'zhs' || L === 'zht') ? 'numeric' : 'short' }, dt) || String(m + 1), tip: ifmt({ year: 'numeric', month: 'long' }, dt) || ((m + 1) + '/' + y) };
+  }
   // 기간 안의 날짜 키 목록
   function rangeKeys(range) {
     const today = noon(new Date());
@@ -1325,7 +1346,8 @@
       ms.slice(-12).forEach(function (ym, i, arr) {
         const pre = ym[0] + '-' + String(ym[1] + 1).padStart(2, '0');
         let t = 0; Object.keys(days).forEach(function (k) { if (k.slice(0, 7) === pre) t += days[k].s || 0; });
-        bars.push({ v: t, t: window.RHLANG === 'en' ? String(ym[1] + 1) : (ym[1] + 1) + '월', tip: window.RHLANG === 'en' ? (ym[1] + 1) + '/' + ym[0] : ym[0] + '년 ' + (ym[1] + 1) + '월', today: i === arr.length - 1 });
+        const ml = monthLabel(ym[0], ym[1]);
+        bars.push({ v: t, t: ml.t, tip: ml.tip, today: i === arr.length - 1 });
       });
     }
     const mx = Math.max(1, Math.max.apply(null, bars.map(function (b) { return b.v; })));
@@ -3013,8 +3035,9 @@
   });
 
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
-  const APP_VERSION = '1.11.1';
+  const APP_VERSION = '1.12.0';
   const CHANGELOG = [
+    ['1.12.0', '2026-12-18', [RHT('이제 여러 나라 말로 볼 수 있어요. 일본어 · 중국어(간체 · 번체) · 스페인어 · 독일어 · 프랑스어 · 포르투갈어가 더해졌고, 설정 → 언어에서 골라요.')]],
     ['1.11.1', '2026-12-16', [RHT('합주 방 초대 링크를 누르면, 앱이 있으면 앱에서 바로 열리고 없으면 앱 받기 · 웹에서 참가를 고를 수 있어요.')]],
     ['1.11.0', '2026-12-15', [RHT('화면을 새로 디자인했어요. 큰 숫자와 흘러가는 템포 눈금자의 스튜디오 화면이 기본이고, 채워진 타일의 콘솔 화면은 설정 → 홈 화면 모양에서 고를 수 있어요.'),
       RHT('심플 모드가 더 크고 시원해졌어요. 박 원 아래 − · + · 탭 · 재생 네 칸 버튼을 크게 눌러요.'),
@@ -3443,8 +3466,10 @@
     const d = new Date();
     const el = $('lsbTime'); if (!el) return;
     const hh = d.getHours(), mm = d.getMinutes();
-    const ampm = window.RHLANG === 'en' ? (hh < 12 ? 'AM' : 'PM') : (hh < 12 ? '오전' : '오후');
-    el.innerHTML = '<small>' + ampm + '</small><span>' + (((hh + 11) % 12) + 1) + ':' + String(mm).padStart(2, '0') + '</span>';
+    const AP = { ko: ['오전', '오후'], ja: ['午前', '午後'], zhs: ['上午', '下午'], zht: ['上午', '下午'] }[window.RHLANG] || ['AM', 'PM'];
+    const h24 = ['es', 'de', 'fr', 'pt'].indexOf(window.RHLANG) >= 0; // 이 말들은 24시간제가 보통
+    const ampm = h24 ? '' : (hh < 12 ? AP[0] : AP[1]);
+    el.innerHTML = (ampm ? '<small>' + ampm + '</small>' : '') + '<span>' + (h24 ? hh : (((hh + 11) % 12) + 1)) + ':' + String(mm).padStart(2, '0') + '</span>';
     const net = $('lsbNet');
     if (net) { net.hidden = navigator.onLine !== false; net.textContent = RHT('오프라인'); }
   }

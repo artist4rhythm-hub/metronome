@@ -1359,12 +1359,22 @@ body.gap-muted .beats, body.gap-muted .pend, body.gap-muted .sring, body.gap-mut
 /* «기본 · 심플» 스위치: 보이는 크기는 그대로, 손가락이 닿는 영역만 44px 넘게 */
 .mode-seg button { position: relative; }
 .mode-seg button::after { content: ''; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
-/* 영어 화면: 긴 낱말이 버튼 밖으로 나가지 않게 */
-html[lang="en"] .seg.wide button { padding: 0 6px; font-size: 14px; line-height: 1.15; }
-html[lang="en"] .tabbar button, html[lang="en"] .tab { letter-spacing: 0; }
+/* 영어 · 유럽 말 화면: 긴 낱말이 버튼 밖으로 나가지 않게 */
+html[lang="en"] .seg.wide button, html[lang="es"] .seg.wide button, html[lang="de"] .seg.wide button, html[lang="fr"] .seg.wide button, html[lang="pt"] .seg.wide button { padding: 0 6px; font-size: 14px; line-height: 1.15; }
+html[lang="en"] .tabbar button, html[lang="es"] .tabbar button, html[lang="de"] .tabbar button, html[lang="fr"] .tabbar button, html[lang="pt"] .tabbar button, html[lang="en"] .tab, html[lang="es"] .tab, html[lang="de"] .tab, html[lang="fr"] .tab, html[lang="pt"] .tab { letter-spacing: 0; }
+html[lang="de"] .seg.wide button, html[lang="fr"] .seg.wide button, html[lang="es"] .seg.wide button, html[lang="pt"] .seg.wide button { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
 @media (max-width: 360px) {
-  html[lang="en"] .mode-seg button, html[lang="en"] .fit-tight .mode-seg button { padding: 0 7px; font-size: 12.5px; }
+  html[lang="en"] .mode-seg button, html[lang="es"] .mode-seg button, html[lang="de"] .mode-seg button, html[lang="fr"] .mode-seg button, html[lang="pt"] .mode-seg button, html[lang="en"] .fit-tight .mode-seg button, html[lang="es"] .fit-tight .mode-seg button, html[lang="de"] .fit-tight .mode-seg button, html[lang="fr"] .fit-tight .mode-seg button, html[lang="pt"] .fit-tight .mode-seg button { padding: 0 7px; font-size: 12.5px; }
 }
+/* v1.12.0 아주 좁은 폰(≤360px)에서 한국어가 아닌 말은 «기본 · 심플» 글이 길어 위쪽 소리 버튼이 밀려남 → 집 로고를 숨겨 자리 확보 */
+@media (max-width: 360px) {
+  html:not([lang="ko"]):not(.land) .top .logo { display: none; }
+}
+/* v1.12.0 일본어 · 중국어: 한국어 글꼴 속 한자 대신 그 나라 기본 글꼴로 */
+html[lang="ja"] { --font-ui: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', system-ui, sans-serif; --font-num: 'Space Grotesk', 'Hiragino Sans', system-ui, sans-serif; }
+html[lang="zh-Hans"] { --font-ui: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, sans-serif; --font-num: 'Space Grotesk', 'PingFang SC', system-ui, sans-serif; }
+html[lang="zh-Hant"] { --font-ui: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif; --font-num: 'Space Grotesk', 'PingFang TC', system-ui, sans-serif; }
+.lang-field { margin-bottom: 4px; }
 
 /* ===== v1.9.1 가로 화면 (A~H) =====
    폰 · 패드를 가로로 돌리면 html.land + data-land="a~h".

@@ -46,7 +46,7 @@ window.RH_EN = {"리듬 하우스 메트로놈":"Rhythm House Metronome",
 "설정":"Settings",
 "박자 · 리듬":"Meter · Rhythm",
 "완료":"Done",
-"박자":"Time signature",
+"박자":"Meter",
 "묶음 · 강세 위치":"Grouping · accents",
 "다른 박자 직접 만들기":"Make a custom meter",
 "분할":"Subdivision",
@@ -708,5 +708,6 @@ window.RH_EN = {"리듬 하우스 메트로놈":"Rhythm House Metronome",
 "두드려 맞추기":"Tap to set",
 "최근 · ":"Latest · ",
 "곡을 구간으로 나눠 한 번에":"Map songs by section, play start to end",
-"아이패드를 가로로 두면 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 배치가 자동으로 쓰여요. 아래 구성은 폰 가로 화면에 적용돼요.":"On iPad in landscape, a menu-left, metronome-center, cards-right layout is used automatically. The options below apply to phones in landscape."
+"아이패드를 가로로 두면 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 배치가 자동으로 쓰여요. 아래 구성은 폰 가로 화면에 적용돼요.":"On iPad in landscape, a menu-left, metronome-center, cards-right layout is used automatically. The options below apply to phones in landscape.",
+"이제 여러 나라 말로 볼 수 있어요. 일본어 · 중국어(간체 · 번체) · 스페인어 · 독일어 · 프랑스어 · 포르투갈어가 더해졌고, 설정 → 언어에서 골라요.":"Now in more languages: Japanese, Chinese (Simplified · Traditional), Spanish, German, French and Portuguese. Pick one in Settings → Language."
 };

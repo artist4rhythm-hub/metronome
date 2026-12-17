@@ -1,13 +1,21 @@
 /* 리듬 하우스 메트로놈 — 오프라인 저장
    새 버전을 올릴 때마다 아래 CACHE 이름의 숫자를 바꿔 주세요. */
-const CACHE = 'rhm-v1-11-1'; // 1.11.1 합주 방 초대 링크 → 앱으로
+const CACHE = 'rhm-v1-12-0'; // 1.12.0 여러 나라 말
 const FILES = [
   './',
   './index.html',
   './css/style.css',
   './css/fonts.css',
   './js/legacy.js',
+  './js/i18n-pick.js',
   './js/i18n-en.js',
+  './js/i18n-ja.js',
+  './js/i18n-zhs.js',
+  './js/i18n-zht.js',
+  './js/i18n-es.js',
+  './js/i18n-de.js',
+  './js/i18n-fr.js',
+  './js/i18n-pt.js',
   './js/i18n.js',
   './js/sounds.js',
   './js/engine.js',
