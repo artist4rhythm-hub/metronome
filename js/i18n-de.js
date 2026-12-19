@@ -733,5 +733,6 @@
 "세트 이름":"Name der Setlist",
 "세트리스트는 3개까지 무료예요. 더 만들려면 프로가 필요해요.":"Drei Setlists sind kostenlos. Mehr gibt es mit Pro.",
 "새 연주 모드. 곡마다 이름 · 빠르기 · 박자를 칸에 담아 두고, 연주하면서 칸을 눌러 다음 곡 박으로 넘어가요. 재생 중에는 다음 마디부터 바뀌어 박이 끊기지 않고, 합주 방에서는 리더가 누르면 모두 함께 넘어가요. 세트리스트는 3개까지 무료예요.":"Neuer Live-Modus. Speichere Name, Tempo und Taktart jedes Songs als Pad und tippe beim Spielen ein Pad an, um zum Puls des nächsten Songs zu wechseln. Im laufenden Betrieb wird ab dem nächsten Takt gewechselt, der Puls reißt nie ab, und im Bandraum wechseln alle gemeinsam, wenn der Leiter tippt. Drei Setlists sind kostenlos.",
-"패드":"Pads"
+"패드":"Pads",
+"애플워치 앱이 생겼어요. 손목에서 시작 · 멈춤, 빠르기 조절, 다음 곡 넘기기를 하고, 박을 손목 진동으로 느낄 수 있어요.": "Neue Apple Watch App. Starten und stoppen, Tempo ändern und zum nächsten Song wechseln – direkt am Handgelenk, mit spürbarem Puls."
 };
