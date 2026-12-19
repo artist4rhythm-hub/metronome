@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>지원 · Support · 리듬 하우스 메트로놈</title>
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #F6F7F4; --surface: #FFFFFF; --ink: #14231B; --quiet: #556058; --line: #DDE3DE; --brand: #123B2A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #101418; --surface: #171D21; --ink: #E8EEEA; --quiet: #A3AEA8; --line: #2A3238; --brand: #7FC8A0; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+    font-size: 15px; line-height: 1.7;
+    padding: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(32px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+  main { max-width: 720px; margin: 0 auto; }
+  .back { display: inline-block; margin-bottom: 12px; color: var(--brand); text-decoration: none; font-weight: 600; }
+  h1 { font-size: 22px; margin: 4px 0 4px; }
+  .date { color: var(--quiet); margin: 0 0 20px; font-size: 13px; }
+  h2 { font-size: 16px; margin: 26px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  p, li { margin: 6px 0; }
+  ul { padding-left: 20px; margin: 6px 0; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  th, td { border: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--surface); width: 30%; font-weight: 600; }
+  .quiet { color: var(--quiet); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="./">← 메트로놈으로 · Back to the metronome</a>
+  <h1>리듬 하우스 메트로놈 지원</h1>
+  <p class="date">Rhythm House Metronome · Support</p>
+
+  <div class="box">
+    <strong>문의 · Contact</strong>
+    <p>앱을 쓰다 궁금한 점이나 고장이 있으면 메일로 알려 주세요. 사용하는 기기와 앱 버전(설정 맨 위)을 함께 적어 주시면 빨리 도와드릴 수 있어요.</p>
+    <p>Questions or problems? Email us with your device and app version (top of Settings).</p>
+    <p><a href="mailto:rhythm.house.lab@gmail.com">rhythm.house.lab@gmail.com</a></p>
+  </div>
+
+  <h2>자주 묻는 질문</h2>
+  <table>
+    <tr><th>소리가 안 나요</th><td>아이폰 옆 무음 스위치와 관계없이 소리가 나요. 블루투스 기기가 연결돼 있으면 그쪽으로 나가요. 앱을 완전히 닫았다가 다시 열어 보세요.</td></tr>
+    <tr><th>합주에서 한 기기만 반응이 없어요</th><td>그 기기의 앱 버전이 옛 버전일 수 있어요. 리더 화면의 "참가한 기기"에 빨간 "옛 버전"이 보이면 그 기기를 업데이트해 주세요.</td></tr>
+    <tr><th>블루투스로 들으면 박이 늦어요</th><td>블루투스는 소리가 늦게 나와요(보통 150~250ms). 설정의 "화면 지연 보정"과 합주의 "내 기기 소리 지연 보정"으로 맞출 수 있어요.</td></tr>
+    <tr><th>가로 화면을 바꾸고 싶어요</th><td>설정 → 가로 화면에서 여덟 가지(A~H) 중에 고를 수 있어요.</td></tr>
+    <tr><th>연습 기록을 다른 기기로 옮기고 싶어요</th><td>기록은 지금 그 기기에만 저장돼요. 기기 간 옮기기는 다음 버전에서 준비하고 있어요.</td></tr>
+  </table>
+
+  <h2>FAQ (English)</h2>
+  <table>
+    <tr><th>No sound</th><td>Sound plays even with the silent switch on. If a Bluetooth device is connected, sound goes there. Fully close and reopen the app.</td></tr>
+    <tr><th>One device in band sync doesn't respond</th><td>It may be on an old version. If the leader's device list shows a red "Old version" tag, update that device.</td></tr>
+    <tr><th>The click is late over Bluetooth</th><td>Bluetooth adds delay (usually 150–250 ms). Adjust "Visual delay" in Settings and "Audio delay for this device" in band sync.</td></tr>
+  </table>
+
+  <p class="quiet"><a href="privacy.html">개인정보처리방침</a> · <a href="privacy-en.html">Privacy Policy</a></p>
+</main>
+</body>
+</html>

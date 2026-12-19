@@ -1,0 +1,779 @@
+<!doctype html>
+<!-- v1.10.0 (2026-12-13): 새 홈 화면(패널) · 연습 통계 · 합주 방 만들기 무료 / v1.9.3 (2026-12-13): 가로 화면 상태 줄 / v1.9.2 (2026-12-13): 확대 · 축소 막기, 가로 A 크기 조정 / v1.9.1 (2026-12-11): 가로 화면 A~H / v1.9.0 (2026-12-04): 영어 화면 · 무음 마디 연습 · 설정 링크 · 글꼴 내장 / v1.8.2 (2026-12-03): 관제탑 접속 통계를 ☰ 화면 설정 서랍 맨 아래 «관리자» 칸으로 옮김(관제탑 주인에게만), 떠 있는 단추 숨김(data-menu) -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>리듬 하우스 메트로놈</title>
+<meta name="theme-color" content="#123B2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RH 메트로놈">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<style id="hc-menu-css">/* 관제탑 접속 통계 자리 (2026-12-03): 관제탑 주인에게만 보임 · 인쇄 때 숨김 · 글자 줄바꿈 안 함 */
+html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!important}
+[data-hc-menu]{white-space:nowrap}
+@media print{[data-hc-menu],.hc-only{display:none!important}}
+.hc-mbtn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;cursor:pointer;margin-bottom:8px}
+</style>
+</head>
+<body>
+<!-- v1.9.3: 가로 화면 상태 줄 (아이폰은 가로에서 시스템 상태바를 숨기므로 시계 · 배터리를 앱이 직접 보여 줌) -->
+<div class="lsb" id="lsb" aria-hidden="true" hidden><span class="lsb-time" id="lsbTime"></span><span class="lsb-r"><span class="lsb-net" id="lsbNet" hidden></span><span class="lsb-bat" id="lsbBat" hidden><span class="lsb-pct" id="lsbPct"></span><i class="lsb-cell"><b id="lsbLevel"></b></i><span class="lsb-chg" id="lsbChg" hidden>⚡</span></span></span></div>
+<div class="lsb-probe" id="lsbProbe" aria-hidden="true"></div>
+<!--APP-START-->
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20"><path d="M2.5 9.5 L10 2.8 L17.5 9.5 M4.2 8 V17 H15.8 V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M10 4.8 L12.2 12.4" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"></path><circle cx="12.4" cy="12.9" r="1.9" fill="var(--accent)"></circle></svg>
+      </span>
+      <div class="mode-seg" role="group" aria-label="화면 구성">
+        <button type="button" data-ui="basic" aria-pressed="true">기본</button>
+        <button type="button" data-ui="simple" aria-pressed="false">심플</button>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn pr-btn band-btn" id="btnBand" type="button" aria-label="합주 · 여러 기기 박 맞추기" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="6.5" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><circle cx="13.5" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M2 17 C2 13.5 4 12 6.5 12 C8 12 9.2 12.6 10 13.6 C10.8 12.6 12 12 13.5 12 C16 12 18 13.5 18 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        <span class="pr-badge" id="bandBadge" hidden>1</span>
+      </button>
+      <button class="icon-btn pr-btn" id="btnPractice" type="button" aria-label="연습 모드 · 타이머" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10 11.5 V8 M8 2.5 H12 M15.2 5.8 L16.4 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        <span class="pr-badge" id="prBadge" hidden>연습</span>
+      </button>
+      <button class="icon-btn stand-btn" id="btnStand" type="button" aria-label="보면대 모드 · 박을 크게">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M10 13 V18 M6.5 18 H13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      </button>
+      <button class="icon-btn" id="btnSound" type="button" aria-label="소리 설정">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8 H6 L10 4.5 V15.5 L6 12 H3 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M13 7.5 C14.5 9 14.5 11 13 12.5 M15.5 5.5 C18 8 18 12 15.5 14.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="home" id="viewHome">
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="빠르기 다이얼" aria-valuemin="20" aria-valuemax="400" aria-valuenow="96">
+      <svg viewBox="-10 -10 300 300" aria-hidden="true">
+        <path d="M 76 250.85 A 128 128 0 1 1 204 250.85" class="dial-track"></path>
+        <path d="M 76 250.85 A 128 128 0 1 1 204 250.85" class="dial-arc" id="dialArc"></path>
+        <text x="76" y="284" class="dial-end" text-anchor="middle">20</text>
+        <text x="204" y="284" class="dial-end" text-anchor="middle">400</text>
+        <circle cx="76" cy="250.85" r="15" class="dial-knob" id="dialKnob"></circle>
+      </svg>
+      <button class="dial-center" id="bpmBtn" type="button" aria-label="빠르기 — 눌러서 직접 입력, 위아래나 좌우로 밀어서 1씩 조절">
+        <span class="bpm-num" id="bpmNum">96</span>
+        <span class="bpm-unit"><span id="unitNote">♩</span> = BPM</span>
+        <span class="tempo-name" id="tempoName">Andante · 걷는 빠르기</span>
+      </button>
+      <div class="pnl-steps">
+        <button class="pnl-step" id="pPlus" type="button" aria-label="빠르기 1 올리기, 길게 누르면 계속">+</button>
+        <button class="pnl-step" id="pMinus" type="button" aria-label="빠르기 1 낮추기, 길게 누르면 계속">−</button>
+      </div>
+    </div>
+
+    <!-- v1.11 스튜디오: 흘러가는 눈금자 (좌우로 밀어 빠르기 조절) -->
+    <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="빠르기 눈금자. 좌우로 밀어 조절" aria-valuemin="20" aria-valuemax="400" aria-valuenow="96"><i class="ruler-mark" aria-hidden="true"></i></div>
+
+    <div class="pendulum" id="pendulum" aria-hidden="true">
+      <svg viewBox="0 0 300 136">
+        <path class="pend-track" d="M 64.2 56 A 112 112 0 0 1 235.8 56"></path>
+        <line class="pend-tick" x1="219.6" y1="50.7" x2="229" y2="40.3"></line>
+        <line class="pend-tick" x1="80.4" y1="50.7" x2="71" y2="40.3"></line>
+        <line class="pend-tick center" x1="150" y1="22" x2="150" y2="10"></line>
+        <g id="pendRod" class="pend-rod resting">
+          <line x1="150" y1="128" x2="150" y2="14"></line>
+          <circle id="pendBob" class="pend-bob" cx="150" cy="30" r="12"></circle>
+        </g>
+        <circle class="pend-pivot" cx="150" cy="128" r="6"></circle>
+      </svg>
+    </div>
+    <div class="score" id="score" hidden></div>
+    <div class="viz" id="viz" hidden>
+      <canvas id="vizCanvas" role="img" aria-label="박의 흐름"></canvas>
+      <button type="button" class="viz-hit" id="vizHit" aria-label="박에 맞춰 누르기 (타이밍 재기)" hidden></button>
+      <div class="viz-tools" id="vizTools" hidden>
+        <button type="button" class="viz-tool" id="micBtn" aria-pressed="false">
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M4 10 A6 6 0 0 0 16 10 M10 16 V18.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+          <span id="micTxt">마이크</span></button>
+        <button type="button" class="viz-tool" id="calBtn">보정</button>
+        <button type="button" class="viz-tool" id="coachReset" aria-label="타이밍 기록 지우기">지우기</button>
+      </div>
+    </div>
+
+    <!-- v1.6.1: 연습 계기판 (연습 모드 · 타이머를 켜면 진자 자리에) -->
+    <div class="prac" id="prac" hidden aria-live="off">
+      <div class="prac-tiles">
+        <div class="prac-tile">
+          <span class="pt-label">연습한 시간</span>
+          <span class="pt-val" id="pcElapsed">0:00</span>
+          <span class="pt-sub" id="pcElapsedSub"></span>
+        </div>
+        <div class="prac-tile next" id="pcNextTile">
+          <span class="pt-label" id="pcNextLbl"></span>
+          <span class="pt-val" id="pcNext"></span>
+          <span class="pt-bar" id="pcBarWrap"><i id="pcBar"></i></span>
+          <span class="pt-sub" id="pcNextSub" hidden></span>
+        </div>
+      </div>
+      <div class="prac-ladder" id="pcLadder">
+        <span class="pl-end" id="pcFrom"></span><div class="pl-steps" id="pcSteps" aria-hidden="true"></div><span class="pl-end" id="pcTo"></span>
+      </div>
+      <div class="pl-foot">
+        <span class="pl-cap" id="pcCap"></span>
+        <span class="pc-btns">
+        <button type="button" class="pc-big pc-off" id="pcOff" aria-label="연습 모드 끄기">
+          <svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5 L15 15 M15 5 L5 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>끄기</button>
+        <button type="button" class="pc-big" id="pcBig" aria-label="연습 화면 크게 보기">
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3 H17 V8 M8 17 H3 V12 M17 3 L11 9 M3 17 L9 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>크게 보기</button>
+        </span>
+      </div>
+    </div>
+
+    <!-- v1.6.1: 크게 보기 (드럼 앞 1~2m에서도 읽히게) -->
+    <div class="pfocus" id="pfocus" hidden>
+      <div class="pf-top">
+        <span class="pf-elapsed">연습한 시간 <b id="pfElapsed">0:00</b></span>
+        <span class="pc-btns">
+        <button type="button" class="pc-big pc-off" id="pfOff" aria-label="연습 모드 끄기">
+          <svg width="12" height="12" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5 L15 15 M15 5 L5 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>끄기</button>
+        <button type="button" class="pc-big" id="pfBack" aria-label="연습 화면 작게 보기">
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8 H8 V3 M17 12 H12 V17 M8 8 L2 2 M12 12 L18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>작게 보기</button>
+        </span>
+      </div>
+      <div class="pf-bpm-wrap">
+        <div class="pf-bpm" id="pfBpm">96</div>
+        <div class="pf-lab" id="pfLab">♩ = BPM</div>
+      </div>
+      <div class="pf-next">
+        <div class="pf-lab" id="pfNextLbl"></div>
+        <div class="pf-cd" id="pfCd"></div>
+        <div class="pt-bar pf-bar" id="pfBarWrap"><i id="pfBar"></i></div>
+        <div class="pf-stage" id="pfStage"></div>
+      </div>
+    </div>
+
+    <!-- v1.7.0: 심플 화면 — 박마다 차오르는 원 + 큰 숫자 -->
+    <div class="sring" id="sring" hidden>
+      <div class="sring-glow" id="sringGlow" aria-hidden="true"></div>
+      <svg class="sring-svg" id="sringSvg" viewBox="0 0 300 300" aria-hidden="true"></svg>
+      <button class="sring-center" id="sNumBtn" type="button" aria-label="빠르기 — 눌러서 직접 입력, 위아래나 좌우로 밀어서 1씩 조절">
+        <span class="sring-num" id="sNum">96</span>
+        <span class="sring-unit" id="sUnit">♩ = BPM</span>
+        <span class="sring-pr" id="sPr" hidden></span>
+      </button>
+    </div>
+
+    <div class="beats" id="beats" role="group" aria-label="박마다 세기. 누를 때마다 강, 보통, 약, 끄기로 바뀝니다"></div>
+
+    <div class="adjust">
+      <button class="round" id="minus" type="button" data-sub="1 느리게" aria-label="빠르기 1 낮추기, 길게 누르면 계속">−</button>
+      <button class="tap" id="tap" type="button" data-sub="두드려 맞추기" aria-label="탭 템포. 좌우로 밀면 빠르기 조절">
+        <span class="tap-arrow" aria-hidden="true">‹</span><span class="tap-label" id="tapLabel">탭</span><span class="tap-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="round" id="plus" type="button" data-sub="1 빠르게" aria-label="빠르기 1 올리기, 길게 누르면 계속">+</button>
+    </div>
+
+    <div class="chips">
+      <button class="chip" id="chipMeter" type="button" data-k="박자">4/4 박자</button>
+      <button class="chip" id="chipSub" type="button" data-k="분할">분할 없음</button>
+      <button class="chip" id="chipSound" type="button" data-k="소리">소리 · 클릭</button>
+    </div>
+
+    <!-- v1.11: 오른쪽 카드 묶음 (패드 가로에서 한 칸, 그 밖에는 격자에 그대로 놓임) -->
+    <div class="home-side" id="homeSide">
+    <!-- v2.0: 이번 주 연습 (누르면 기록 화면) -->
+    <button class="week-card" id="weekCard" type="button">
+      <span class="wk-text"><span class="wk-label">이번 주 연습</span><span class="wk-val" id="wkVal">0분</span></span>
+      <span class="wk-bars" id="wkBars" aria-hidden="true"></span>
+    </button>
+    <!-- v1.11 스튜디오 (패드): 합주 방 카드 -->
+    <button class="room-card" id="roomCard" type="button">
+      <span class="rc-label">합주 방</span>
+      <span class="rc-code" id="rcCode">열기</span>
+      <span class="rc-sub" id="rcSub">여러 기기 박 맞추기 · 무료</span>
+    </button>
+    <button class="map-card" id="songCard" type="button">
+      <span class="rc-label">곡 지도</span>
+      <span class="rc-code" id="scCount">0</span>
+      <span class="rc-sub" id="scSub">곡을 구간으로 나눠 한 번에</span>
+    </button>
+    </div>
+
+    <button class="play" id="play" type="button" data-sub="재생" data-sub2="멈춤" aria-label="재생">
+      <svg class="ic-play" width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 5 L23 14 L9 23 Z" fill="currentColor"></path></svg>
+      <svg class="ic-stop" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="5" y="5" width="16" height="16" rx="3" fill="currentColor"></rect></svg>
+    </button>
+  </main>
+
+  <!-- 곡 목록 -->
+  <section class="view" id="viewSongs" hidden aria-labelledby="songsTitle">
+    <div class="view-head">
+      <h1 id="songsTitle">곡 지도</h1>
+      <button class="btn-primary" id="newSong" type="button">+ 새 곡</button>
+    </div>
+    <p class="view-sub">곡을 구간으로 나눠 박자와 빠르기를 정해 두면, 처음부터 끝까지 한 번에 돌아갑니다.</p>
+    <ul class="song-list" id="songList"></ul>
+  </section>
+
+  <!-- 곡 편집 -->
+  <section class="view editor" id="viewEditor" hidden aria-label="곡 편집">
+    <div class="editor-head">
+      <button class="icon-btn" id="editorBack" type="button" aria-label="곡 목록으로">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 L6 10 L13 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <label class="sr-only" for="songName">곡 이름</label>
+      <input class="song-name" id="songName" type="text" maxlength="40" autocomplete="off">
+      <button class="icon-btn" id="songDelete" type="button" aria-label="이 곡 지우기">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6 H16 M8 6 V4 H12 V6 M6 6 L7 17 H13 L14 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </div>
+    <p class="song-meta" id="songMeta"></p>
+
+    <div class="confirm" id="confirmDelete" hidden role="alert">
+      <span>이 곡을 지울까요? 되돌릴 수 없어요.</span>
+      <div class="confirm-actions">
+        <button class="btn-quiet" id="cancelDelete" type="button">취소</button>
+        <button class="btn-danger" id="doDelete" type="button">지우기</button>
+      </div>
+    </div>
+
+    <div class="now-panel" id="nowPanel" hidden aria-live="polite">
+      <div class="now-top"><span class="now-label" id="nowLabel">재생 중</span><span class="now-bpm" id="nowBpm"></span></div>
+      <div class="now-name" id="nowName"></div>
+      <div class="now-bar" id="nowBar"></div>
+      <div class="now-dots" id="nowDots" aria-hidden="true"></div>
+      <div class="now-next" id="nowNext"></div>
+    </div>
+
+    <ol class="sections" id="sectionList"></ol>
+    <button class="add-sec" id="addSection" type="button">+ 구간 추가</button>
+
+    <div class="editor-foot">
+      <div class="countin">
+        <span class="countin-label" id="countInLabel">카운트인</span>
+        <div class="seg" role="group" aria-labelledby="countInLabel">
+          <button type="button" data-countin="0">없음</button>
+          <button type="button" data-countin="1">1마디</button>
+          <button type="button" data-countin="2">2마디</button>
+        </div>
+      </div>
+      <button class="play play-song" id="playSong" type="button" aria-label="곡 재생">
+        <svg class="ic-play" width="30" height="30" viewBox="0 0 28 28" aria-hidden="true"><path d="M9 5 L23 14 L9 23 Z" fill="currentColor"></path></svg>
+        <svg class="ic-stop" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="5" y="5" width="16" height="16" rx="3" fill="currentColor"></rect></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- 연습 기록 -->
+  <section class="view stats-view" id="viewLog" hidden aria-labelledby="logTitle">
+    <div class="view-head st-head">
+      <h1 id="logTitle">연습 통계</h1>
+      <div class="seg" role="group" aria-label="기간">
+        <button type="button" data-strange="week" aria-pressed="true">이번 주</button>
+        <button type="button" data-strange="30" aria-pressed="false">30일</button>
+        <button type="button" data-strange="all" aria-pressed="false">전체 <span class="pro-tag">PRO</span></button>
+      </div>
+    </div>
+    <section class="st-hero">
+      <div class="st-hero-label" id="stHeroLabel">이번 주 연습 시간</div>
+      <div class="st-hero-row"><span class="st-hero-val" id="stHeroVal">0:00</span><span class="st-hero-diff" id="stHeroDiff"></span></div>
+      <div class="st-bars" id="stBars"></div>
+      <div class="st-ticks" id="stTicks" aria-hidden="true"></div>
+      <p class="st-note" id="logNote" aria-live="polite"></p>
+    </section>
+    <div class="st-tiles" id="logStats"></div>
+    <section class="st-card">
+      <h2>많이 연습한 템포</h2>
+      <div id="stTempos"></div>
+    </section>
+    <section class="st-card">
+      <h2>연습 스타일</h2>
+      <div class="st-stack" id="stStack" aria-hidden="true"></div>
+      <div class="st-legend" id="stLegend"></div>
+    </section>
+    <p class="view-sub st-sub">메트로놈 · 곡 지도 · 합주가 돌아간 시간이 저절로 쌓여요. 기록은 이 기기에 저장돼요.</p>
+    <details class="more log-table">
+      <summary>날짜별 표로 보기</summary>
+      <table><thead><tr><th scope="col">날짜</th><th scope="col">연습 시간</th><th scope="col">가장 빠른 템포</th></tr></thead><tbody id="logRows"></tbody></table>
+    </details>
+    <div class="log-foot">
+      <button class="btn-quiet" id="logClear" type="button">기록 지우기</button>
+      <div class="confirm" id="logConfirm" hidden role="alert">
+        <span>연습 기록을 모두 지울까요? 되돌릴 수 없어요.</span>
+        <div class="confirm-actions">
+          <button class="btn-quiet" id="logCancel" type="button">취소</button>
+          <button class="btn-danger" id="logDoClear" type="button">지우기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="메뉴">
+    <div class="tabs-inner">
+      <button class="tab" type="button" data-view="home" aria-current="page">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 L4 20 H18 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M11 14 L15 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>메트로놈</button>
+      <button class="tab" type="button" data-view="songs">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="5" width="5" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><rect x="8.5" y="5" width="5" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><rect x="15" y="5" width="5" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect></svg>곡 지도</button>
+      <button class="tab" type="button" data-view="log">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 19 H19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><rect x="4.5" y="11" width="3" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"></rect><rect x="9.5" y="7" width="3" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"></rect><rect x="14.5" y="3.5" width="3" height="13.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"></rect></svg>기록</button>
+      <button class="tab" type="button" id="tabSettings">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6 H19 M3 11 H19 M3 16 H19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path><circle cx="8" cy="6" r="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle><circle cx="14" cy="11" r="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle><circle cx="7" cy="16" r="2" fill="var(--surface)" stroke="currentColor" stroke-width="1.6"></circle></svg>설정</button>
+    </div>
+  </nav>
+</div>
+
+<div class="flash" id="flash" aria-hidden="true"></div>
+<div class="backdrop" id="backdrop" hidden></div>
+
+<!-- 박자 · 분할 · 폴리리듬 -->
+<section class="sheet" id="sheetMeter" role="dialog" aria-modal="true" aria-labelledby="meterTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="meterTitle">박자 · 리듬</h2><button class="done" type="button" data-close>완료</button></div>
+
+  <div class="step"><span class="step-no" aria-hidden="true">1</span><h3>박자</h3><span class="step-sum" id="sumMeter"></span></div>
+  <div class="grid4" id="meterGrid"></div>
+  <div id="groupWrap" hidden>
+    <p class="mini-label">묶음 · 강세 위치</p>
+    <div class="opts" id="groupOpts"></div>
+  </div>
+  <details class="more" id="customMeter">
+    <summary>다른 박자 직접 만들기</summary>
+    <div class="custom">
+      <div class="stepper">
+        <button type="button" id="beatsMinus" aria-label="박 수 줄이기">−</button>
+        <span id="beatsVal" aria-live="polite">4</span>
+        <button type="button" id="beatsPlus" aria-label="박 수 늘리기">+</button>
+      </div>
+      <span class="slash">/</span>
+      <div class="seg" role="group" aria-label="박의 단위">
+        <button type="button" id="unit4" aria-pressed="true">4</button>
+        <button type="button" id="unit8" aria-pressed="false">8</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="step"><span class="step-no" aria-hidden="true">2</span><h3>분할</h3><span class="step-sum" id="sumSub"></span></div>
+  <div class="grid3" id="subGrid"></div>
+
+  <div id="patternWrap" hidden>
+    <div class="step"><span class="step-no" aria-hidden="true">3</span><h3>리듬 패턴</h3><span class="step-sum">음표를 누르면 쉼표로</span></div>
+    <div class="pat-presets" id="patPresets"></div>
+    <div class="pat-edit" id="patEdit" role="group" aria-label="박 안의 자리마다 소리 · 쉼표"></div>
+  </div>
+
+  <details class="more" id="polyMore">
+    <summary>폴리리듬 <span class="more-sum" id="polySum">꺼짐</span></summary>
+    <div class="row">
+      <label class="switch" for="polyOn"><input type="checkbox" id="polyOn"><span>켜기</span></label>
+      <div class="stepper">
+        <button type="button" id="polyMinus" aria-label="폴리리듬 줄이기">−</button>
+        <span id="polyVal" aria-live="polite">3</span>
+        <button type="button" id="polyPlus" aria-label="폴리리듬 늘리기">+</button>
+      </div>
+    </div>
+    <p class="hint" id="polyHint">한 마디에 3번 · 3 : 4</p>
+  </details>
+  <p class="hint">박마다 세기(강 · 보통 · 약 · 끔)는 홈의 박 점을 눌러 바꿔요.</p>
+</section>
+
+<!-- 합주: 여러 기기 박 맞추기 -->
+<section class="sheet" id="sheetBand" role="dialog" aria-modal="true" aria-labelledby="bandTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="bandTitle">합주</h2><button class="done" type="button" data-close>완료</button></div>
+
+  <div id="bandIdle">
+    <!-- v1.8.0 원탭 참가: 최근 방 · 같은 Wi-Fi 방은 누르면 바로, 처음이면 숫자 4자리 -->
+    <div id="bandHome">
+      <div class="bj-rooms" id="bandRooms"></div>
+      <div class="bj-two">
+        <button type="button" class="bj-opt" id="bandPadOpen"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="18" cy="5" r="1.8"/><circle cx="6" cy="11" r="1.8"/><circle cx="12" cy="11" r="1.8"/><circle cx="18" cy="11" r="1.8"/><circle cx="6" cy="17" r="1.8"/><circle cx="12" cy="17" r="1.8"/><circle cx="18" cy="17" r="1.8"/></svg><span>번호로 참가</span><small>숫자 4자리</small></button>
+        <button type="button" class="bj-opt" id="bandScanOpen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></svg><span>QR 찍기</span><small>리더 화면 비추기</small></button>
+      </div>
+      <p class="bj-net" id="bandNet" aria-live="polite"></p>
+      <div class="or" aria-hidden="true"><span>내가 리더라면</span></div>
+      <button class="bj-ghost band-create" id="bandCreate" type="button">합주 방 만들기</button>
+      <div class="bj-me" id="bandMe">
+        <span class="bj-me-t" id="bandMeText">내 이름 <b id="bandMeName"></b></span>
+        <button type="button" class="link-btn" id="bandMeEdit">바꾸기</button>
+      </div>
+      <div class="bj-me-form" id="bandMeForm" hidden>
+        <input type="text" id="bandName" maxlength="12" autocomplete="nickname" placeholder="예: 민지 · 기타" aria-label="내 이름 (다른 기기에 보여요)">
+        <button type="button" class="btn-secondary" id="bandMeOk">확인</button>
+      </div>
+      <details class="bj-more">
+        <summary>합주 모드는 어떻게 맞추나요?</summary>
+        <p class="hint">한 기기가 리더가 되어 템포를 정하면, 같은 방의 모든 기기가 같은 순간에 박을 쳐요. 템포 · 박자 · 분할을 바꾸면 다음 마디부터 다 같이 바뀌어요. 참가는 누구나 무료예요.</p>
+        <p class="hint band-mode" id="bandMode"></p>
+      </details>
+    </div>
+
+    <div id="bandPad" hidden>
+      <button type="button" class="bj-back" id="bandPadBack">‹ 돌아가기</button>
+      <p class="bj-cap">리더 화면의 <b>방 번호 4자리</b></p>
+      <div class="bj-digits" id="bandDigits" role="status" aria-label="넣은 번호"><i></i><i></i><i></i><i></i></div>
+      <p class="bj-hint" id="bandPadHint">4자리를 다 누르면 바로 들어가요</p>
+      <div class="bj-pad" id="bandKeys"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="ic" id="bandPadQr" aria-label="QR 찍기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></svg><span>QR 찍기</span></button><button type="button" data-k="0">0</button><button type="button" class="ic" id="bandPadDel" aria-label="지우기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16 10-4 4m0-4 4 4"/></svg></button></div>
+    </div>
+
+    <div id="bandScan" hidden>
+      <div class="bj-cam">
+        <video id="bandVideo" playsinline muted autoplay></video>
+        <div class="box" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="lab" id="bandScanLab">리더 화면의 QR을 네모 안에 비추세요</div>
+      </div>
+      <p class="bj-hint">카톡으로 받은 초대 링크를 눌러도 바로 들어가요</p>
+      <button class="bj-ghost" id="bandScanBack" type="button">취소</button>
+    </div>
+  </div>
+
+  <div id="bandLeader" hidden>
+    <div class="qr-card bl-card">
+      <div class="qr" id="bandQr" role="img" aria-label="참가용 QR 코드"></div>
+      <div class="qr-side">
+        <span class="mini-label">방 번호</span>
+        <b class="room-code" id="bandCodeBig">----</b>
+        <span class="bl-sub">참가하는 기기는 이 번호만 누르면 돼요</span>
+      </div>
+    </div>
+    <div class="bl-share">
+      <button type="button" class="bl-talk" id="bandShare"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7L5.8 21l4-2.6c.7.1 1.4.2 2.2.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span>카톡으로 초대</span></button>
+      <button type="button" class="bl-copy" id="bandCopy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>링크 복사</span></button>
+    </div>
+    <p class="bj-net lead" id="bandLobbyState"></p>
+    <label class="switch line" for="bandFixed"><input type="checkbox" id="bandFixed"><span>다음에도 이 번호로 열기 <small>매번 같은 번호 → 참가하는 기기는 "바로 들어가기" 한 번</small></span></label>
+    <p class="hint">시작 · 멈춤, 템포, 박자, 분할, 리듬 패턴, 곡 지도를 이 기기에서 바꾸면 다음 마디부터 모두 함께 바뀌어요. 소리 · 테마 · 박 보기는 기기마다 따로예요.</p>
+  </div>
+
+  <div id="bandMember" hidden>
+    <div class="band-status">
+      <span class="live-dot" id="bandLive" aria-hidden="true"></span>
+      <div class="band-status-text"><b id="bandStatusTitle">리더와 연결됨</b><span id="bandStatusSub">시계 맞추는 중…</span></div>
+    </div>
+    <label class="switch line" for="bandFollow"><input type="checkbox" id="bandFollow" checked><span>내 기기에서도 소리 내기 <small>끄면 화면만 같이 움직여요</small></span></label>
+  </div>
+
+  <div id="bandRoom" hidden>
+    <h3>참가한 기기 <span class="count-pill" id="bandCount">1</span></h3>
+    <ul class="members" id="bandMembers"></ul>
+    <p class="band-old-warn" id="bandOldWarn" role="status" hidden></p>
+    <h3>내 기기 소리 지연 보정</h3>
+    <label class="range" for="bandLat"><span><output id="bandLatVal" for="bandLat">0ms</output></span><input type="range" id="bandLat" min="-50" max="300" step="5"></label>
+    <p class="hint">블루투스 이어폰 · 스피커는 소리가 늦게 나와요(보통 150~250ms). 이 기기만 늦게 들리면 오른쪽으로 옮기세요.</p>
+    <button class="btn-quiet" id="bandLeave" type="button">합주에서 나가기</button>
+  </div>
+</section>
+
+<!-- 연습 모드 · 타이머 -->
+<section class="sheet" id="sheetPractice" role="dialog" aria-modal="true" aria-labelledby="practiceTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="practiceTitle">연습 설정</h2><button class="done" type="button" data-close>완료</button></div>
+
+  <label class="switch line big" for="prOn"><input type="checkbox" id="prOn" role="switch"><span>연습 모드 <b class="sw-state" id="prOnState">꺼짐</b> <small>켜면 재생하는 동안 정한 시간마다 빠르기가 조금씩 올라가요</small></span></label>
+
+  <div class="pr-cards" id="prCards">
+    <div class="pr-card">
+      <span class="pr-label">얼마마다</span>
+      <div class="stepper">
+        <button type="button" id="prEveryMinus" aria-label="간격 줄이기">−</button>
+        <span id="prEvery">5</span>
+        <button type="button" id="prEveryPlus" aria-label="간격 늘리기">+</button>
+      </div>
+      <div class="seg" role="group" aria-label="간격 단위">
+        <button type="button" data-prunit="min" aria-pressed="true">분</button>
+        <button type="button" data-prunit="bar" aria-pressed="false">마디</button>
+      </div>
+    </div>
+    <div class="pr-card">
+      <span class="pr-label">몇씩 올릴까</span>
+      <div class="stepper">
+        <button type="button" id="prStepMinus" aria-label="올리는 양 줄이기">−</button>
+        <span id="prStep">+5</span>
+        <button type="button" id="prStepPlus" aria-label="올리는 양 늘리기">+</button>
+      </div>
+      <span class="pr-unit">BPM</span>
+    </div>
+    <div class="pr-card">
+      <span class="pr-label">목표 빠르기</span>
+      <div class="stepper">
+        <button type="button" id="prTargetMinus" aria-label="목표 낮추기">−</button>
+        <span id="prTarget">140</span>
+        <button type="button" id="prTargetPlus" aria-label="목표 올리기">+</button>
+      </div>
+      <span class="pr-unit">BPM</span>
+    </div>
+  </div>
+  <div class="pr-plan" id="prPlan"></div>
+
+  <h3>연습 시간 타이머</h3>
+  <div class="seg wide" role="group" aria-label="연습 시간 타이머">
+    <button type="button" data-timer="0">끔</button>
+    <button type="button" data-timer="10">10분</button>
+    <button type="button" data-timer="20">20분</button>
+    <button type="button" data-timer="30">30분</button>
+    <button type="button" data-timer="60">60분</button>
+  </div>
+  <p class="hint">시간이 다 되면 그 마디를 끝까지 치고 멈춰요. 템포는 언제나 마디 첫 박에서만 바뀌어서, 마디 중간에 박이 흔들리지 않아요.</p>
+
+  <!-- v1.9.0: 무음 마디 연습 -->
+  <h3>무음 마디 연습</h3>
+  <label class="switch line big" for="gapOn"><input type="checkbox" id="gapOn" role="switch"><span>무음 마디 <b class="sw-state" id="gapOnState">꺼짐</b> <small>몇 마디는 클릭이 나고, 몇 마디는 조용해져요. 조용한 동안 속으로 박을 지키는 연습이에요</small></span></label>
+  <div class="pr-cards two" id="gapCards">
+    <div class="pr-card">
+      <span class="pr-label">소리 나는 마디</span>
+      <div class="stepper">
+        <button type="button" id="gapPlayMinus" aria-label="소리 나는 마디 줄이기">−</button>
+        <span id="gapPlay">4</span>
+        <button type="button" id="gapPlayPlus" aria-label="소리 나는 마디 늘리기">+</button>
+      </div>
+    </div>
+    <div class="pr-card">
+      <span class="pr-label">조용한 마디</span>
+      <div class="stepper">
+        <button type="button" id="gapMuteMinus" aria-label="조용한 마디 줄이기">−</button>
+        <span id="gapMute">4</span>
+        <button type="button" id="gapMutePlus" aria-label="조용한 마디 늘리기">+</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint">조용한 마디에도 화면의 박은 계속 움직여요. 눈을 감고 치다가 클릭이 돌아올 때 맞는지 확인해 보세요. 곡 지도와 합주에서는 쉬어요.</p>
+</section>
+
+<!-- 소리 · 진동 · 화면 -->
+<section class="sheet" id="sheetSound" role="dialog" aria-modal="true" aria-labelledby="soundTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="soundTitle">소리</h2><button class="done" type="button" data-close>완료</button></div>
+
+  <div class="voice-cards" role="tablist" aria-label="바꿀 소리">
+    <button type="button" class="voice-card" role="tab" data-card="beat" aria-selected="true">
+      <span class="vc-ic" aria-hidden="true"></span>
+      <span class="vc-text"><span class="vc-k">박 소리</span><span class="vc-v"></span></span>
+    </button>
+    <button type="button" class="voice-card" role="tab" data-card="sub" aria-selected="false">
+      <span class="vc-ic" aria-hidden="true"></span>
+      <span class="vc-text"><span class="vc-k">분할 소리</span><span class="vc-v"></span></span>
+    </button>
+    <button type="button" class="voice-card" role="tab" data-card="poly" aria-selected="false" hidden>
+      <span class="vc-ic" aria-hidden="true"></span>
+      <span class="vc-text"><span class="vc-k">폴리 소리</span><span class="vc-v"></span></span>
+    </button>
+  </div>
+
+  <div class="voice-panel" role="tabpanel" id="voicePanel">
+    <div class="accent-row" id="accentRow">
+      <label class="switch" for="accentLink"><input type="checkbox" id="accentLink"><span>첫 박은 같은 소리로 조금 높게</span></label>
+      <div class="seg" role="group" aria-label="고칠 박" id="accentEdit" hidden>
+        <button type="button" data-edit="beat" aria-pressed="true">보통 박</button>
+        <button type="button" data-edit="accent" aria-pressed="false">첫 박</button>
+      </div>
+    </div>
+    <p class="sub-off" id="subOff" hidden>지금은 분할이 "없음"이에요. 박자 · 리듬에서 분할을 고르면 이 소리가 나요.</p>
+
+    <div class="sound-grid" id="soundOpts" role="radiogroup" aria-label="음색"></div>
+
+    <div id="pitchBox" class="tune">
+      <div class="tune-head"><span class="tune-label">음높이</span><output class="tune-val" id="pitchVal" for="pitch">0.0 반음</output></div>
+      <div class="tune-row">
+        <button type="button" class="fine" id="pitchDown" aria-label="음높이 0.1반음 내리기">−</button>
+        <input type="range" id="pitch" min="-12" max="12" step="0.1" aria-label="음높이 (반음)">
+        <button type="button" class="fine" id="pitchUp" aria-label="음높이 0.1반음 올리기">+</button>
+      </div>
+      <div class="tune-scale" aria-hidden="true"><span>낮게</span><span>기본</span><span>높게</span></div>
+    </div>
+
+    <div id="freqBox" class="tune" hidden>
+      <div class="tune-head"><label class="tune-label" for="hz">주파수</label>
+        <span class="hz-input"><input type="number" id="hz" min="40" max="8000" step="1" inputmode="numeric"><span>Hz</span></span>
+      </div>
+      <div class="tune-row">
+        <button type="button" class="fine" id="hzDown" aria-label="주파수 1Hz 내리기">−</button>
+        <input type="range" id="hzRange" min="0" max="1000" step="1" aria-label="주파수">
+        <button type="button" class="fine" id="hzUp" aria-label="주파수 1Hz 올리기">+</button>
+      </div>
+      <div class="hz-presets" id="hzPresets"></div>
+      <div class="seg wide wave" role="group" aria-label="파형">
+        <button type="button" data-wave="sine">사인</button>
+        <button type="button" data-wave="triangle">삼각</button>
+        <button type="button" data-wave="square">사각</button>
+        <button type="button" data-wave="sawtooth">톱니</button>
+      </div>
+    </div>
+
+    <div class="tune vol-box">
+      <div class="tune-head"><label class="tune-label" for="vol">크기</label><output class="tune-val" id="volVal" for="vol">100%</output></div>
+      <input type="range" id="vol" min="0" max="100" step="5" aria-label="크기">
+    </div>
+  </div>
+  <p class="hint">소리를 누르면 바로 들려요. 화면 깜빡임 · 박 보기 · 진동은 아래 "설정" 탭에 있어요.</p>
+</section>
+
+<!-- 화면 · 기타 설정 -->
+<section class="sheet" id="sheetScreen" role="dialog" aria-modal="true" aria-labelledby="screenTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="screenTitle">설정</h2><button class="done" type="button" data-close>완료</button></div>
+
+  <button type="button" class="about-card" id="aboutCard">
+    <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M2.5 9.5 L10 2.8 L17.5 9.5 M4.2 8 V17 H15.8 V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M10 4.8 L12.2 12.4" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round"></path><circle cx="12.4" cy="12.9" r="1.9" fill="var(--accent)"></circle></svg></span>
+    <span class="ac-text"><span class="ac-name">리듬 하우스 메트로놈</span><span class="ac-ver">버전 <b id="aboutVer">1.10.0</b></span><span class="ac-upd" id="aboutUpd" hidden></span></span>
+    <span class="ac-link">업데이트 내역 ›</span>
+  </button>
+
+  <button class="pro-entry" type="button" data-open-pro><span><b>프로 평생 이용권</b><small>한 번 사면 평생 · 가족 공유</small></span><span class="pro-entry-go" aria-hidden="true">›</span></button>
+
+  <button class="set-link" type="button" id="openStand">보면대 모드 <small>박 번호를 화면 가득 크게 · 무대 · 레슨용</small></button>
+
+  <h3>색상 테마</h3>
+  <div class="skin-grid" id="skinGrid" role="radiogroup" aria-label="색상 테마"></div>
+  <p class="hint" id="proNote" hidden>PRO 테마는 시범 기간 동안 모두 무료로 열어 두었어요.</p>
+  <div class="seg wide" role="group" aria-label="밝기">
+    <button type="button" data-appearance="auto" aria-pressed="true">기기 따라</button>
+    <button type="button" data-appearance="light" aria-pressed="false">밝게</button>
+    <button type="button" data-appearance="dark" aria-pressed="false">어둡게</button>
+  </div>
+
+  <h3>박 보기</h3>
+  <div class="view-grid" id="viewGrid" role="radiogroup" aria-label="박 보기"></div>
+  <p class="hint" id="viewHint">PRO 보기는 시범 기간 동안 모두 열려 있어요. 타이밍 코치는 화면을 박에 맞춰 누르거나 마이크로 연주를 들어서 재요.</p>
+
+  <!-- v2.0: 홈 화면 모양 -->
+  <h3>홈 화면 모양</h3>
+  <div class="seg wide" role="group" aria-label="홈 화면 모양">
+    <button type="button" data-look="studio" aria-pressed="true">스튜디오</button>
+    <button type="button" data-look="console" aria-pressed="false">콘솔</button>
+  </div>
+  <p class="hint">스튜디오는 큰 숫자와 눈금자, 콘솔은 큰 타일로 보여요. 폰 · 패드 크기에 맞춰 자동으로 배치돼요.</p>
+
+  <!-- v1.9.1: 가로 화면 구성 -->
+  <h3>가로 화면</h3>
+  <div class="view-grid land-grid" id="landGrid" role="radiogroup" aria-label="가로 화면"></div>
+  <p class="hint">아이패드를 가로로 두면 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 배치가 자동으로 쓰여요. 아래 구성은 폰 가로 화면에 적용돼요.</p>
+  <p class="hint">폰 · 패드를 가로로 돌렸을 때의 화면이에요. 세로 화면은 그대로예요.</p>
+
+  <h3>화면 깜빡임</h3>
+  <div class="seg wide" role="group" aria-label="화면 깜빡임">
+    <button type="button" data-flash="off" aria-pressed="false">끔</button>
+    <button type="button" data-flash="first" aria-pressed="true">첫 박</button>
+    <button type="button" data-flash="all" aria-pressed="false">모든 박</button>
+  </div>
+
+  <h3>기타</h3>
+  <label class="switch line" for="vibrate"><input type="checkbox" id="vibrate"><span>진동 <small id="vibrateNote">첫 박은 강하게</small></span></label>
+  <label class="switch line" for="wake"><input type="checkbox" id="wake"><span>재생 중 화면 켜 두기</span></label>
+  <label class="switch line" for="mixAudio"><input type="checkbox" id="mixAudio"><span>음악과 같이 듣기 <small>켜면 다른 앱 음악이 멈추지 않아요. 대신 무음 모드에서는 소리가 안 나요</small></span></label>
+
+  <!-- v1.9.0: 언어 선택 · 설정 링크 -->
+  <h3>언어 · Language</h3>
+  <div class="seg wide" role="group" aria-label="언어 · Language" id="langSeg">
+    <button type="button" data-lang="auto" aria-pressed="true">기기 따라</button>
+    <button type="button" data-lang="ko" aria-pressed="false" data-noi18n>한국어</button>
+    <button type="button" data-lang="en" aria-pressed="false" data-noi18n>English</button>
+  </div>
+
+  <h3>지금 설정 나누기</h3>
+  <button type="button" class="link-row" id="copyPreset">빠르기 · 박자 · 분할을 링크로 복사</button>
+  <p class="hint">받은 사람이 링크를 누르면 같은 설정으로 메트로놈이 열려요. 숙제나 교재에 넣기 좋아요.</p>
+
+  <h3>화면 지연 보정</h3>
+  <label class="range" for="offset"><span><output id="offsetVal" for="offset">0ms</output></span><input type="range" id="offset" min="-100" max="300" step="10"></label>
+  <p class="hint">블루투스 이어폰은 소리가 늦게 나옵니다. 깜빡임이 소리보다 빠르면 오른쪽으로 옮기세요.</p>
+
+  <div class="hc-only"><h3>관리자</h3><button type="button" class="hc-mbtn" data-hc-menu>접속 통계 (관제탑)</button></div>
+  <p class="about-line">리듬 하우스 메트로놈 <span id="appVer">1.10.0</span> · <a href="privacy.html">개인정보처리방침</a></p>
+</section>
+
+<!-- v1.7.0: 업데이트 소식 · 내역 -->
+<!-- v2.0 프로 평생 이용권 -->
+<section class="sheet pro-sheet" id="sheetPro" role="dialog" aria-modal="true" aria-labelledby="proTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="proTitle">프로 평생 이용권</h2><button class="done" type="button" data-close>닫기</button></div>
+  <p class="pro-why" id="proWhy" hidden></p>
+  <div class="pro-hero">
+    <span class="pro-badge">한 번 사면 평생</span>
+    <div class="pro-price"><b id="proPrice">₩2,900</b><s id="proWas">₩9,900</s></div>
+    <p class="pro-note">구독이 아니에요. 같은 Apple 계정의 아이폰 · 아이패드 · 애플워치와 가족 공유까지 함께 열려요.</p>
+  </div>
+  <ul class="pro-list">
+    <li><b>전체 기간 연습 기록</b><span>30일 넘은 기록과 주간 · 월간 흐름을 모두 봐요</span></li>
+    <li><b>합주 방 저장</b><span>화요 레슨 · 주일 예배팀처럼 이름 붙여 두고 언제든 다시 열어요</span></li>
+    <li><b>나만의 소리 테마</b><span>박마다 소리를 고르고 내 소리를 가져와 테마로 저장해요</span></li>
+    <li><b>프로 색 테마 · 박 보기</b><span>바다 · 노을 · 무대 등 모든 테마와 보기</span></li>
+  </ul>
+  <button class="pro-buy" id="proBuy" type="button">프로 열기</button>
+  <button class="pro-restore" id="proRestore" type="button">구입 복원</button>
+  <p class="pro-state" id="proState"></p>
+</section>
+
+<section class="sheet" id="sheetNews" role="dialog" aria-modal="true" aria-labelledby="newsTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head"><h2 id="newsTitle">업데이트 소식</h2><button class="done" type="button" data-close>확인</button></div>
+  <div id="newsBody"></div>
+</section>
+
+<!-- 빠르기 직접 입력 -->
+<section class="sheet" id="sheetBpm" role="dialog" aria-modal="true" aria-labelledby="bpmTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <form id="bpmForm" class="bpm-form">
+    <div class="sheet-head"><h2 id="bpmTitle">빠르기 입력</h2><button class="done" type="submit">확인</button></div>
+    <label class="bpm-input" for="bpmInput"><input type="number" id="bpmInput" inputmode="numeric" min="20" max="400" step="1"><span>BPM</span></label>
+    <div class="grid4" id="bpmQuick"></div>
+    <p class="hint">20–400 사이로 넣어 주세요.</p>
+  </form>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!--APP-END-->
+<!-- v2.0 보면대 모드: 박 번호를 화면 가득 -->
+<div class="stand" id="stand" role="dialog" aria-modal="true" aria-label="보면대 모드" hidden>
+  <div class="sd-top"><span id="standInfo">보면대 모드 · 화면 꺼짐 방지</span><button class="sd-close" id="standClose" type="button">닫기</button></div>
+  <div class="sd-tiles" id="standTiles"></div>
+  <div class="sd-ctl">
+    <div class="sd-bpm"><b id="standBpm">96</b><span id="standMeta">BPM<br>4/4</span></div>
+    <span class="sd-gap"></span>
+    <button class="sd-round" id="standMinus" type="button" aria-label="빠르기 1 낮추기">−</button>
+    <button class="sd-round" id="standPlus" type="button" aria-label="빠르기 1 올리기">+</button>
+    <button class="sd-play" id="standPlay" type="button">시작</button>
+  </div>
+</div>
+
+<script src="js/legacy.js"></script>
+<script src="js/i18n-en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/sounds.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/notation.js"></script>
+<script src="js/viz.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/app.js"></script>
+<script src="js/songs.js"></script>
+<script>
+  // 앱(안드로이드 · 아이폰) 안에서는 파일이 이미 앱에 들어 있으므로 오프라인 저장(서비스 워커)을 쓰지 않음
+  var rhNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if ('serviceWorker' in navigator && window.top === window.self && !rhNative) {
+    // v1.6.3: 새 버전을 올리면, 다음에 열 때 새 버전이 받아지는 즉시 한 번 새로 고침
+    // (예전에는 앱을 두 번 열어야 바뀌었음). 재생 중이면 멈출 때까지 기다렸다가 새로 고침
+    var rhHadSW = !!navigator.serviceWorker.controller, rhReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!rhHadSW || rhReloading) return;
+      var go = function () {
+        var busy = false;
+        try { busy = !!(window.__rh && window.__rh.engine && window.__rh.engine.playing); } catch (e) { /* 무시 */ }
+        if (busy) { setTimeout(go, 1500); return; }
+        rhReloading = true;
+        location.reload();
+      };
+      go();
+    });
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        // 앱을 오래 켜 둔 채(백그라운드) 다시 볼 때도 새 버전이 있는지 확인
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) { try { reg.update(); } catch (e) { /* 무시 */ } } });
+      }).catch(function () {});
+    });
+  }
+</script>
+<script src="https://artist4rhythm-hub.github.io/hyunwoo-control/connect.js" data-app="metronome" data-menu defer></script>
+</body>
+</html>
