@@ -2354,3 +2354,8 @@ html.ui-simple.wide .home.simple :is(#minus, #plus, #tap, .play)::after { font-s
   html:not(.land) .top-actions { gap: 2px; }
   html:not(.land) .top-actions .icon-btn { width: 38px; min-width: 38px; }
 }
+/* 폰 가로: 모드 버튼 세 개가 위쪽 버튼 줄에 들어가게 */
+@media (max-height: 480px) {
+  html.land:not(.land-other) .top .logo { display: none; }
+  html.land:not(.land-other) .mode-seg button { padding: 0 8px !important; font-size: 13px !important; }
+}
