@@ -267,6 +267,7 @@
   };
 
   Engine.prototype.stop = function () {
+    this.queued = null;
     if (!this.playing) return;
     this.playing = false;
     this.follow = null;
@@ -316,6 +317,11 @@
   };
 
   Engine.prototype.schedulePulse = function (t) {
+    // v1.13 연주 모드: 예약해 둔 바꿈은 마디 첫 박에서만 적용 (박이 끊기지 않게)
+    if (this.queued && !this.program && !this.follow && (this.pulse === 0 || this.pulse >= this.state.beats)) {
+      const q = this.queued; this.queued = null;
+      try { q(); } catch (e) { /* 무시 */ }
+    }
     const st = this.state;
     let beats = st.beats, accents = st.accents, bpm = st.bpm, countIn = false;
     let p = this.pulse;

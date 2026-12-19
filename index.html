@@ -34,6 +34,7 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
       <div class="mode-seg" role="group" aria-label="화면 구성">
         <button type="button" data-ui="basic" aria-pressed="true">기본</button>
         <button type="button" data-ui="simple" aria-pressed="false">심플</button>
+        <button type="button" data-ui="play" aria-pressed="false">연주</button>
       </div>
     </div>
     <div class="top-actions">
@@ -209,6 +210,19 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
   </main>
 
   <!-- 곡 목록 -->
+  <!-- v1.13 연주 모드: 곡마다 빠르기 · 박자를 칸에 담아 두고 한 번 눌러 넘김 -->
+  <section class="view playpad" id="viewPlay" hidden aria-label="연주 모드">
+    <div class="pp-now" id="ppNow">
+      <div class="pp-now-l"><span class="pp-k">지금</span><b class="pp-name" id="ppName"></b></div>
+      <div class="pp-now-r"><span class="pp-bpm" id="ppBpm">96</span><span class="pp-meter" id="ppMeter">4/4</span></div>
+      <div class="pp-dots" id="ppDots" aria-hidden="true"></div>
+    </div>
+    <div class="pp-sets"><div class="pp-setrow" id="ppSets" role="group" aria-label="세트리스트"></div><button class="pp-edit" id="ppEdit" type="button" aria-pressed="false">편집</button></div>
+    <div class="pp-tools" id="ppTools" hidden><button type="button" class="btn-secondary" id="ppRename">세트 이름 바꾸기</button><button type="button" class="btn-secondary pp-danger" id="ppDelSet">세트 지우기</button></div>
+    <div class="pp-grid" id="ppGrid"></div>
+    <div class="pp-foot"><span class="pp-hint" id="ppHint"></span><button class="pp-play" id="ppPlay" type="button" aria-label="재생"><span aria-hidden="true"></span></button></div>
+  </section>
+
   <section class="view" id="viewSongs" hidden aria-labelledby="songsTitle">
     <div class="view-head">
       <h1 id="songsTitle">곡 지도</h1>
@@ -720,6 +734,20 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
   <div id="newsBody"></div>
 </section>
 
+<!-- v1.13 연주 모드: 곡 · 세트 고치기 -->
+<section class="sheet" id="sheetPad" role="dialog" aria-modal="true" aria-labelledby="padTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <form id="padForm">
+    <div class="sheet-head"><h2 id="padTitle">새 곡</h2><button class="done" type="submit">저장</button></div>
+    <div class="field"><label for="padName" id="padNameL">곡 이름</label><input type="text" id="padName" maxlength="24" autocomplete="off"></div>
+    <div class="pad-two" id="padSongFields">
+      <div class="field"><label for="padBpm">빠르기 (BPM)</label><input type="number" id="padBpm" inputmode="numeric" min="20" max="400" step="1"></div>
+      <div class="field"><label for="padMeter">박자</label><select id="padMeter"></select></div>
+    </div>
+    <button type="button" class="btn-secondary pp-danger" id="padDel">삭제</button>
+  </form>
+</section>
+
 <!-- 빠르기 직접 입력 -->
 <section class="sheet" id="sheetBpm" role="dialog" aria-modal="true" aria-labelledby="bpmTitle" hidden>
   <div class="grab" aria-hidden="true"></div>
@@ -757,6 +785,7 @@ html:not(.hc-owner) [data-hc-menu],html:not(.hc-owner) .hc-only{display:none!imp
 <script src="js/sync.js"></script>
 <script src="js/app.js"></script>
 <script src="js/songs.js"></script>
+<script src="js/pad.js"></script>
 <script>
   // 앱(안드로이드 · 아이폰) 안에서는 파일이 이미 앱에 들어 있으므로 오프라인 저장(서비스 워커)을 쓰지 않음
   var rhNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());

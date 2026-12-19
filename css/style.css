@@ -2278,3 +2278,79 @@ html.ui-simple.wide .home.simple :is(#minus, #plus, #tap, .play)::after { font-s
   html.land .top .icon-btn { width: 40px; height: 40px; }
   html.land .top .logo { display: none; }
 }
+
+/* ───────── v1.13 연주 모드 (패드형) ───────── */
+.view.playpad:not([hidden]) { display: flex; flex-direction: column; gap: 10px; overflow: hidden; padding-block: 6px 10px; user-select: none; -webkit-user-select: none; max-width: min(1120px, 100%); }
+.pp-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: end; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 12px 16px; }
+.pp-now-l { min-width: 0; display: flex; flex-direction: column; }
+.pp-k { font-size: 12px; color: var(--quiet); font-weight: 600; }
+.pp-name { font-size: 19px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-now-r { display: flex; align-items: baseline; gap: 8px; }
+.pp-bpm { font-family: var(--font-num); font-size: 52px; font-weight: 700; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.pp-meter { font-family: var(--font-num); font-size: 16px; color: var(--quiet); font-weight: 600; }
+.pp-dots { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 4px; }
+.pp-dots i { flex: 1; height: 8px; border-radius: 8px; background: var(--track); }
+.pp-dots i.on { background: var(--brand); }
+.pp-dots i.on.first { background: var(--accent); }
+.pp-now.bt { animation: ppNow 0.22s ease-out; }
+.pp-now.bt1 { animation: ppNow1 0.34s ease-out; }
+@keyframes ppNow { from { border-color: var(--brand); } to { border-color: var(--line); } }
+@keyframes ppNow1 { from { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); } to { border-color: var(--line); background: var(--surface); } }
+.pp-sets { display: flex; gap: 8px; align-items: center; }
+.pp-setrow { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pp-setrow::-webkit-scrollbar { display: none; }
+.pp-set { flex: none; min-height: 44px; max-width: 46vw; padding: 0 14px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--chip); color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-set[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.pp-set.pp-add { min-width: 44px; padding: 0; font-size: 20px; }
+.pp-edit { flex: none; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; }
+.pp-edit[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+.pp-tools:not([hidden]) { display: flex; gap: 8px; flex-wrap: wrap; }
+.pp-tools .btn-secondary { flex: 1; font-size: 14px; }
+.pp-danger { border-color: var(--danger) !important; color: var(--danger) !important; }
+#padDel { width: 100%; margin-top: 14px; }
+.pad-two:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+#padForm .field { margin-top: 12px; }
+.pp-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; grid-auto-rows: minmax(104px, auto); padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+@media (min-width: 700px) { .pp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(124px, auto); } }
+@media (min-width: 1000px) { .pp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-height: 480px) {
+  .pp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(58px, auto); gap: 8px; }
+  .pp-tile { flex-direction: row; align-items: center; gap: 8px; padding: 6px 12px; }
+  .pp-n { display: none; } .pp-t { flex: 1; -webkit-line-clamp: 1; font-size: 15px; } .pp-b { font-size: 24px; }
+  .pp-bpm { font-size: 34px; } .pp-now { padding: 6px 14px; } .pp-dots { margin-top: 2px; } .pp-dots i { height: 6px; }
+  .view.playpad:not([hidden]) { gap: 7px; } .pp-play { height: 48px; }
+}
+.pp-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; text-align: left; padding: 10px 12px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; min-width: 0; }
+.pp-n { font-size: 12px; color: var(--quiet); font-weight: 600; }
+.pp-t { font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.pp-r { display: flex; align-items: baseline; gap: 6px; }
+.pp-b { font-family: var(--font-num); font-size: 32px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.pp-m { font-family: var(--font-num); font-size: 13px; color: var(--quiet); font-weight: 600; }
+.pp-tile.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.pp-tile.on.bt { animation: ppHit 0.24s ease-out; }
+.pp-tile.on.bt1 { animation: ppHit1 0.36s ease-out; }
+@keyframes ppHit { from { background: color-mix(in srgb, var(--accent) 55%, var(--surface)); } to { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); } }
+@keyframes ppHit1 { from { background: var(--accent); } to { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); } }
+.pp-tile.nx { border-style: dashed; border-color: var(--brand); animation: ppNext 0.5s ease-in-out infinite alternate; }
+@keyframes ppNext { from { background: var(--surface); } to { background: color-mix(in srgb, var(--brand) 26%, var(--surface)); } }
+.pp-pen { position: absolute; top: 8px; right: 10px; font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+.pp-tile.pp-plus { align-items: center; justify-content: center; border-style: dashed; color: var(--quiet); }
+.pp-plus-i { font-size: 28px; line-height: 1; }
+.pp-plus-t { font-size: 14px; font-weight: 600; }
+.pp-foot { display: flex; gap: 10px; align-items: center; }
+.pp-hint { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--quiet); }
+.pp-play { flex: none; width: 96px; height: 56px; border-radius: 20px; border: none; background: var(--accent); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.pp-play span { width: 0; height: 0; border-left: 18px solid var(--accent-on); border-top: 11px solid transparent; border-bottom: 11px solid transparent; margin-left: 4px; }
+.pp-play.playing span { width: 18px; height: 18px; border: none; border-radius: 4px; background: var(--accent-on); margin: 0; }
+.pp-tile:focus-visible, .pp-set:focus-visible, .pp-edit:focus-visible, .pp-play:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* 모드 버튼이 세 개가 되어 좁은 폰에서는 집 로고를 숨김 */
+@media (max-width: 480px) {
+  html:not(.land) .top .logo { display: none; }
+  html:not(.land) .mode-seg button, html:not(.land) .fit-tight .mode-seg button { padding: 0 9px !important; font-size: 13px !important; }
+  html:not(.land) .top { gap: 6px; }
+}
+@media (max-width: 360px) {
+  html:not(.land) .mode-seg button, html:not(.land) .fit-tight .mode-seg button { padding: 0 6px !important; font-size: 12px !important; }
+  html:not(.land) .top-actions { gap: 2px; }
+  html:not(.land) .top-actions .icon-btn { width: 38px; min-width: 38px; }
+}

@@ -579,6 +579,21 @@
     sc.setAttribute('aria-label', RHT('소리 ') + sn.textContent);
   }
 
+  // v1.13 연주 모드: 곡 하나의 빠르기 · 박자를 한 번에 적용
+  function applyPreset(bpm, beats, unit) {
+    beats = Math.min(16, Math.max(1, beats | 0)); unit = unit === 8 ? 8 : 4;
+    if (beats !== S.beats || unit !== S.unit) {
+      S.beats = beats; S.unit = unit;
+      S.grouping = defaultGrouping(S.beats, S.unit);
+      S.accents = accentsFor(S.beats, S.grouping);
+    }
+    S.bpm = clampBpm(bpm);
+    pracStart = S.bpm;
+    pushEngine();
+    renderAll();
+    save();
+  }
+
   /* ---------- 박자 시트 ---------- */
   function setMeter(beats, unit) {
     S.beats = Math.min(16, Math.max(1, beats));
@@ -2298,7 +2313,7 @@
   /* ---------- v2.0 프로 구매 화면 ---------- */
   let proPrice = '';
   function showPaywall(reason) {
-    const why = { theme: RHT('이 색 테마는 프로에서 쓸 수 있어요'), view: RHT('이 박 보기는 프로에서 쓸 수 있어요'), stats: RHT('30일보다 오래된 기록은 프로에서 볼 수 있어요. 기록은 지우지 않고 계속 쌓여 있어요.'), rooms: RHT('합주 방 저장은 프로에서 쓸 수 있어요') }[reason] || '';
+    const why = { theme: RHT('이 색 테마는 프로에서 쓸 수 있어요'), view: RHT('이 박 보기는 프로에서 쓸 수 있어요'), stats: RHT('30일보다 오래된 기록은 프로에서 볼 수 있어요. 기록은 지우지 않고 계속 쌓여 있어요.'), rooms: RHT('합주 방 저장은 프로에서 쓸 수 있어요'), sets: RHT('세트리스트는 3개까지 무료예요. 더 만들려면 프로가 필요해요.') }[reason] || '';
     $('proWhy').textContent = why;
     $('proWhy').hidden = !why;
     showSheet('sheetPro');
@@ -2450,6 +2465,7 @@
     applyTheme();
     if (name === 'home') { renderAll(); renderSongCard(); scheduleFit(); }
     if (name === 'log') renderLog();
+    if (window.RH && window.RH.padSync) window.RH.padSync();
   }
   document.querySelectorAll('.tab[data-view]').forEach(function (t) {
     t.addEventListener('click', function () {
@@ -2654,6 +2670,7 @@
     if (nowEl && nowEl !== el) nowEl.classList.remove('now');
     if (el) { el.classList.add('now'); nowEl = el; }
     if (S.ui === 'simple') sringBeat(ev);
+    if (window.RH.onBeat) window.RH.onBeat(ev);
     flashAndVibrate(ev);
   }
   function flashAndVibrate(ev) {
@@ -3001,6 +3018,8 @@
     const home = $('viewHome');
     home.classList.toggle('simple', simple);
     document.documentElement.classList.toggle('ui-simple', simple);
+    document.documentElement.classList.toggle('ui-play', S.ui === 'play');
+    if (window.RH && window.RH.padSync) window.RH.padSync();
     $('sring').hidden = !simple;
     document.querySelectorAll('[data-ui]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ui === S.ui)); });
     // 심플에서는 합주 버튼을 숨김 (합주 중이면 그대로 보임)
@@ -3030,13 +3049,14 @@
       S.ui = b.dataset.ui;
       renderUi();
       save();
-      toast(S.ui === 'simple' ? RHT('심플 화면') : RHT('기본 화면'));
+      toast(S.ui === 'simple' ? RHT('심플 화면') : S.ui === 'play' ? RHT('연주 화면') : RHT('기본 화면'));
     });
   });
 
   /* ---------- v1.7.0: 버전 · 업데이트 소식 ---------- */
-  const APP_VERSION = '1.12.0';
+  const APP_VERSION = '1.13.0';
   const CHANGELOG = [
+    ['1.13.0', '2026-12-20', [RHT('새 연주 모드. 곡마다 이름 · 빠르기 · 박자를 칸에 담아 두고, 연주하면서 칸을 눌러 다음 곡 박으로 넘어가요. 재생 중에는 다음 마디부터 바뀌어 박이 끊기지 않고, 합주 방에서는 리더가 누르면 모두 함께 넘어가요. 세트리스트는 3개까지 무료예요.')]],
     ['1.12.0', '2026-12-18', [RHT('이제 여러 나라 말로 볼 수 있어요. 일본어 · 중국어(간체 · 번체) · 스페인어 · 독일어 · 프랑스어 · 포르투갈어가 더해졌고, 설정 → 언어에서 골라요.')]],
     ['1.11.1', '2026-12-16', [RHT('합주 방 초대 링크를 누르면, 앱이 있으면 앱에서 바로 열리고 없으면 앱 받기 · 웹에서 참가를 고를 수 있어요.')]],
     ['1.11.0', '2026-12-15', [RHT('화면을 새로 디자인했어요. 큰 숫자와 흘러가는 템포 눈금자의 스튜디오 화면이 기본이고, 채워진 타일의 콘솔 화면은 설정 → 홈 화면 모양에서 고를 수 있어요.'),
@@ -3699,7 +3719,15 @@
     playProgram: playProgram,
     stopAll: stopAll,
     clampBpm: clampBpm,
-    getView: function () { return view; }
+    getView: function () { return view; },
+    state: function () { return S; },
+    applyPreset: applyPreset,
+    togglePlay: togglePlay,
+    bandRole: bandRole,
+    showSheet: showSheet,
+    closeSheet: closeSheet,
+    isPro: isPro,
+    showPaywall: showPaywall
   });
 
   // 시험용
