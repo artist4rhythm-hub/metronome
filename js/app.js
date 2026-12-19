@@ -56,7 +56,7 @@
     skin: 'forest', appearance: 'auto',
     practice: { on: false, every: 5, unit: 'min', step: 5, target: 140 },
     gap: { on: false, play: 4, mute: 4 }, // v1.9.0 무음 마디 연습
-    timer: 0, pracBig: false, ui: 'basic',
+    timer: 0, pracBig: false, ui: 'basic', padLook: 'basic',
     land: 'a', // v1.9.1 가로 화면 구성 (a~h)
     mix: false, // v1.10.0 음악과 같이 듣기 (끄면 무음 모드에서도 소리)
     look: 'studio' // v1.11 홈 화면 모양: studio(큰 숫자 · 눈금자) · console(타일)
@@ -215,8 +215,15 @@
     const r = document.documentElement;
     return r.classList.contains('look-alt') && !r.classList.contains('land') && !r.classList.contains('land-other');
   }
+  // v1.13 연주 모드 섞어 보기: 넓은 가로 화면(패드)에서는 기본 · 심플 화면 옆에 곡 칸을 함께 보여 줌
+  function padMix() {
+    const w = window.innerWidth, h = window.innerHeight;
+    return S.ui === 'play' && S.padLook !== 'pad' && w >= 1000 && h >= 600 && w > h * 1.12;
+  }
+  function uiSimple() { return S.ui === 'simple' || (padMix() && S.padLook === 'simple'); }
+  let mixWas = null;
   function applyLook() {
-    const r = document.documentElement, alt = S.ui !== 'simple';
+    const r = document.documentElement, alt = !uiSimple();
     r.classList.toggle('look-alt', alt);
     r.classList.toggle('look-studio', alt && S.look === 'studio');
     r.classList.toggle('look-console', alt && S.look === 'console');
@@ -509,7 +516,7 @@
     box.innerHTML = '';
     scheduleFit();
     sringKey = '';
-    if (S.ui === 'simple') setTimeout(buildSring, 0); // 박자가 바뀌면 원의 칸 수도
+    if (uiSimple()) setTimeout(buildSring, 0); // 박자가 바뀌면 원의 칸 수도
     box.classList.toggle('many', S.beats > 8);
     const labels = countLabels();
     for (let i = 0; i < S.beats; i++) {
@@ -2669,7 +2676,7 @@
     const el = $('beats').children[ev.pulse];
     if (nowEl && nowEl !== el) nowEl.classList.remove('now');
     if (el) { el.classList.add('now'); nowEl = el; }
-    if (S.ui === 'simple') sringBeat(ev);
+    if (uiSimple()) sringBeat(ev);
     if (window.RH.onBeat) window.RH.onBeat(ev);
     flashAndVibrate(ev);
   }
@@ -3014,7 +3021,7 @@
     }
   }
   function renderUi() {
-    const simple = S.ui === 'simple';
+    const simple = uiSimple();
     const home = $('viewHome');
     home.classList.toggle('simple', simple);
     document.documentElement.classList.toggle('ui-simple', simple);
@@ -3177,7 +3184,7 @@
     const home = $('viewHome');
     if (!home) return;
     const show = pracShown();
-    const big = show && !!S.pracBig && S.ui !== 'simple';
+    const big = show && !!S.pracBig && !uiSimple();
     const pkey = show + '|' + big + '|' + isViz();
     if (pkey !== pracLayoutKey) { pracLayoutKey = pkey; scheduleFit(); }
     home.classList.toggle('practicing', show);
@@ -3463,9 +3470,12 @@
   function applyLand() {
     const root = document.documentElement;
     const w = window.innerWidth, h = window.innerHeight;
+    const mixNow = padMix();
+    if (mixWas !== null && mixWas !== mixNow) { mixWas = mixNow; renderUi(); }
+    mixWas = mixNow;
     // v1.11: 패드 가로(넓고 높은 화면) + 스튜디오 · 콘솔 → 왼쪽 메뉴 · 가운데 메트로놈 · 오른쪽 카드 (html.wide)
     // v1.11 심플: 가로면 폰 · 패드 모두 왼쪽 메뉴 + 원 · 네 칸 버튼
-    const wide = (root.classList.contains('look-alt') && w >= 1000 && h >= 600 && w > h * 1.12) || (S.ui === 'simple' && w >= 560 && w > h * 1.12);
+    const wide = (root.classList.contains('look-alt') && w >= 1000 && h >= 600 && w > h * 1.12) || (uiSimple() && w >= 560 && w > h * 1.12);
     const wasWide = root.classList.contains('wide');
     root.classList.toggle('wide', wide);
     const on = !wide && w >= 560 && w > h * 1.12;
@@ -3722,6 +3732,8 @@
     getView: function () { return view; },
     state: function () { return S; },
     applyPreset: applyPreset,
+    padMix: padMix,
+    setPadLook: function (v) { if (S.padLook === v) return; S.padLook = v; save(); mixWas = padMix(); renderUi(); applyLand(); scheduleFit(); },
     togglePlay: togglePlay,
     bandRole: bandRole,
     showSheet: showSheet,

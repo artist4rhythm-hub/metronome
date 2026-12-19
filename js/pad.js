@@ -179,11 +179,20 @@
   });
   $('ppPlay').addEventListener('click', function () { RH.togglePlay(); });
 
+  const vp = $('viewPlay'), homeEl = $('viewHome');
+  [].forEach.call(document.querySelectorAll('#ppLook [data-pl]'), function (b) { b.addEventListener('click', function () { RH.setPadLook(b.dataset.pl); }); });
   RH.padSync = function () {
-    const on = isOn(), home = $('viewHome');
-    if (RH.getView() === 'home') home.hidden = on;
-    $('viewPlay').hidden = !on;
-    document.documentElement.classList.toggle('land-other', RH.getView() !== 'home' || on); // 가로 화면에서는 다른 화면들처럼 넓게
+    const on = isOn(), mix = on && RH.padMix(), root = document.documentElement;
+    // 섞어 보기: 패드를 홈 화면 오른쪽 칸으로 옮김 / 아니면 제자리(따로 한 화면)
+    if (mix && vp.parentNode !== homeEl) homeEl.appendChild(vp);
+    if (!mix && vp.parentNode === homeEl) homeEl.parentNode.insertBefore(vp, $('viewSongs'));
+    vp.classList.toggle('in-home', mix);
+    root.classList.toggle('pad-mix', mix);
+    if (RH.getView() === 'home') homeEl.hidden = on && !mix;
+    vp.hidden = !on;
+    root.classList.toggle('land-other', RH.getView() !== 'home' || (on && !mix)); // 가로 화면에서는 다른 화면들처럼 넓게
+    const lk = S().padLook || 'basic';
+    [].forEach.call(document.querySelectorAll('#ppLook [data-pl]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.pl === lk)); });
     if (on) render();
   };
   RH.padSync();

@@ -1151,7 +1151,7 @@ body.band-member .dial, body.band-member .adjust, body.band-member #chipMeter, b
 .fit-tight .mode-seg button { font-size: 14px; padding: 0 11px; min-height: 38px; }
 
 /* ---------- v1.7.0: 심플 화면 (박 원) ---------- */
-.home.simple > *:not(.sring):not(.adjust):not(.play) { display: none !important; }
+.home.simple > *:not(.sring):not(.adjust):not(.play):not(.in-home) { display: none !important; }
 .sring {
   --sr: min(84vw, calc(300px * var(--fit, 1)));
   position: relative; width: var(--sr); height: var(--sr); flex-shrink: 0;
@@ -2313,13 +2313,6 @@ html.ui-simple.wide .home.simple :is(#minus, #plus, #tap, .play)::after { font-s
 .pp-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; grid-auto-rows: minmax(104px, auto); padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
 @media (min-width: 700px) { .pp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(124px, auto); } }
 @media (min-width: 1000px) { .pp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-height: 480px) {
-  .pp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(58px, auto); gap: 8px; }
-  .pp-tile { flex-direction: row; align-items: center; gap: 8px; padding: 6px 12px; }
-  .pp-n { display: none; } .pp-t { flex: 1; -webkit-line-clamp: 1; font-size: 15px; } .pp-b { font-size: 24px; }
-  .pp-bpm { font-size: 34px; } .pp-now { padding: 6px 14px; } .pp-dots { margin-top: 2px; } .pp-dots i { height: 6px; }
-  .view.playpad:not([hidden]) { gap: 7px; } .pp-play { height: 48px; }
-}
 .pp-tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; text-align: left; padding: 10px 12px; border-radius: 18px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; min-width: 0; }
 .pp-n { font-size: 12px; color: var(--quiet); font-weight: 600; }
 .pp-t { font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
@@ -2358,4 +2351,37 @@ html.ui-simple.wide .home.simple :is(#minus, #plus, #tap, .play)::after { font-s
 @media (max-height: 480px) {
   html.land:not(.land-other) .top .logo { display: none; }
   html.land:not(.land-other) .mode-seg button { padding: 0 8px !important; font-size: 13px !important; }
+}
+/* ── 연주 모드 섞어 보기 (넓은 가로 화면): 기본 · 심플 화면 + 오른쪽 곡 칸 ── */
+.pp-look { display: none; background: var(--chip); border-radius: 22px; padding: 3px; gap: 2px; flex: none; }
+.pp-look button { min-height: 38px; padding: 0 12px; border: none; border-radius: 19px; background: transparent; color: var(--quiet); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.pp-look button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
+@media (min-width: 1000px) and (min-height: 600px) and (min-aspect-ratio: 28/25) { .pp-look { display: inline-flex; } }
+html.pad-mix .home-side { display: none !important; }
+html.pad-mix .home > .playpad.in-home:not([hidden]) {
+  grid-area: side; margin: 0 0 0 26px !important; padding: 0 !important; max-width: none !important; width: auto; min-height: 0; min-width: 0; align-self: stretch;
+}
+html.pad-mix .in-home .pp-now, html.pad-mix .in-home .pp-foot { display: none; }
+html.pad-mix .in-home .pp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(104px, auto); }
+html.pad-mix .in-home .pp-sets { flex-wrap: wrap; }
+html.pad-mix .in-home .pp-setrow { flex-basis: 100%; order: 2; }
+html.pad-mix.ui-simple.wide .home.simple:not(.focus) {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr) minmax(300px, 1.5fr);
+  grid-template-areas: "ring minus plus side" "ring tap play side";
+}
+html.pad-mix.ui-simple.wide .home.simple .sring { --sr: max(120px, min(100cqw * .34 - 20px, 100cqh - 16px, 720px)); }
+html.pad-mix.ui-simple.wide .home > .playpad.in-home:not([hidden]) { margin-left: 8px !important; }
+
+@media (max-height: 480px) {
+  /* 폰 가로: 위 한 줄에 지금 곡 + 세트, 그 아래 곡 칸 세 줄짜리 격자 */
+  .view.playpad:not([hidden]):not(.in-home) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "now sets" "tools tools" "grid grid" "foot foot"; gap: 7px 10px; padding-block: 4px 6px; }
+  .pp-now { grid-area: now; padding: 6px 14px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .pp-now-l { flex-direction: row; gap: 8px; align-items: baseline; } .pp-name { font-size: 16px; }
+  .pp-sets { grid-area: sets; } .pp-tools { grid-area: tools; } .pp-grid { grid-area: grid; } .pp-foot { grid-area: foot; }
+  .pp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(56px, auto); gap: 8px; }
+  .pp-tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 12px; }
+  .pp-n { display: none; } .pp-t { display: block; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; } .pp-b { font-size: 24px; }
+  .pp-tile.pp-plus { display: flex; flex-direction: row; gap: 8px; }
+  .pp-bpm { font-size: 30px; } .pp-dots { margin-top: 2px; } .pp-dots i { height: 5px; }
+  .pp-play { height: 44px; } .pp-hint { font-size: 12px; }
 }

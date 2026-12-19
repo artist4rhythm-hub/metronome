@@ -732,5 +732,6 @@
 "곡 고치기":"Editar canción",
 "세트 이름":"Nombre de la setlist",
 "세트리스트는 3개까지 무료예요. 더 만들려면 프로가 필요해요.":"Tres setlists son gratis. Pro desbloquea más.",
-"새 연주 모드. 곡마다 이름 · 빠르기 · 박자를 칸에 담아 두고, 연주하면서 칸을 눌러 다음 곡 박으로 넘어가요. 재생 중에는 다음 마디부터 바뀌어 박이 끊기지 않고, 합주 방에서는 리더가 누르면 모두 함께 넘어가요. 세트리스트는 3개까지 무료예요.":"Nuevo modo en vivo. Guarda el nombre, el tempo y el compás de cada canción en un pad y tócalo mientras suena para pasar al pulso de la siguiente. En marcha cambia desde el siguiente compás, sin cortar el pulso, y en una sala de banda todos cambian a la vez cuando toca el líder. Tres setlists son gratis."
+"새 연주 모드. 곡마다 이름 · 빠르기 · 박자를 칸에 담아 두고, 연주하면서 칸을 눌러 다음 곡 박으로 넘어가요. 재생 중에는 다음 마디부터 바뀌어 박이 끊기지 않고, 합주 방에서는 리더가 누르면 모두 함께 넘어가요. 세트리스트는 3개까지 무료예요.":"Nuevo modo en vivo. Guarda el nombre, el tempo y el compás de cada canción en un pad y tócalo mientras suena para pasar al pulso de la siguiente. En marcha cambia desde el siguiente compás, sin cortar el pulso, y en una sala de banda todos cambian a la vez cuando toca el líder. Tres setlists son gratis.",
+"패드":"Pads"
 };
