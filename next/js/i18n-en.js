@@ -733,5 +733,6 @@ window.RH_EN = {"리듬 하우스 메트로놈":"Rhythm House Metronome",
 "세트 이름":"Setlist name",
 "세트리스트는 3개까지 무료예요. 더 만들려면 프로가 필요해요.":"Three setlists are free. Pro unlocks more.",
 "새 연주 모드. 곡마다 이름 · 빠르기 · 박자를 칸에 담아 두고, 연주하면서 칸을 눌러 다음 곡 박으로 넘어가요. 재생 중에는 다음 마디부터 바뀌어 박이 끊기지 않고, 합주 방에서는 리더가 누르면 모두 함께 넘어가요. 세트리스트는 3개까지 무료예요.":"New Live mode. Save each song’s name, tempo and meter as a pad, then tap a pad while playing to move to the next song’s beat. While running it switches from the next bar so the beat never breaks, and in a band room everyone switches together when the leader taps. Three setlists are free.",
-"패드":"Pads"
+"패드":"Pads",
+"애플워치 앱이 생겼어요. 손목에서 시작 · 멈춤, 빠르기 조절, 다음 곡 넘기기를 하고, 박을 손목 진동으로 느낄 수 있어요.": "New Apple Watch app. Start and stop, change the tempo, and jump to the next song from your wrist, and feel the beat as taps."
 };

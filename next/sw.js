@@ -26,6 +26,7 @@ const FILES = [
   './js/app.js',
   './js/songs.js',
   './js/pad.js',
+  './js/watch.js',
   './js/vendor/qrcode.js',
   './js/vendor/jsQR.js',
   './privacy.html',
